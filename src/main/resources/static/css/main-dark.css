@@ -16,8 +16,8 @@ html, body {
 body,
 .bw-game-body {
   --bw-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --bw-font-display: "Syne", "Avenir Next", "Segoe UI", sans-serif;
-  --bw-font-body: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
+  --bw-font-display: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  --bw-font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
   --bw-bg: #0b0d10;
   --bw-surface: rgba(18, 21, 26, 0.82);
   --bw-surface-strong: #14181e;

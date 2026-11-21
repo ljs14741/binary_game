@@ -1348,7 +1348,7 @@
         ctx.translate(view.w / 2, y);
         ctx.rotate(-0.045);
         ctx.scale(s, s);
-        ctx.font = '800 ' + Math.round(size) + 'px Syne, Manrope, system-ui, sans-serif';
+        ctx.font = '800 ' + Math.round(size) + 'px "Pretendard Variable", Pretendard, system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 

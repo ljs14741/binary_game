@@ -1121,7 +1121,7 @@
         var lim = n > 6 ? 5 : 7;
         if (nm.length > lim) { nm = nm.slice(0, lim - 1) + '…'; }
 
-        ctx.font = '800 ' + fs + 'px Manrope, sans-serif';
+        ctx.font = '800 ' + fs + 'px "Pretendard Variable", Pretendard, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.lineJoin = 'round';
@@ -1504,7 +1504,7 @@
             ctx.rotate(-0.1);
             ctx.scale(sc, sc);
             ctx.globalAlpha = Math.min(1, p * 2.5);
-            ctx.font = '800 ' + fs + 'px Manrope, sans-serif';
+            ctx.font = '800 ' + fs + 'px "Pretendard Variable", Pretendard, sans-serif';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.lineJoin = 'round';
             ctx.lineWidth = fs * 0.32; ctx.strokeStyle = INK;

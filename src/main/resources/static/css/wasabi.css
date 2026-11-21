@@ -15,8 +15,8 @@ html {
 
 .bw-wasabi-page {
   --ws-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ws-font-display: "Syne", "Avenir Next", "Segoe UI", sans-serif;
-  --ws-font-body: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
+  --ws-font-display: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  --ws-font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
   --ws-bg: #e7efe6;
   --ws-stage: #24382c;
   --ws-text: #14201a;

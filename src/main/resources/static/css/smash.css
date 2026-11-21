@@ -226,7 +226,7 @@
   background: #fff; color: #14181f; text-align: center;
   box-shadow: 0 16px 40px rgba(0, 0, 0, .3);
 }
-.smash-kicker { margin: 0; font: 800 11px/1 "Syne", system-ui, sans-serif; letter-spacing: .18em; color: #d8333a; }
+.smash-kicker { margin: 0; font: 800 11px/1 "Pretendard Variable", Pretendard, system-ui, sans-serif; letter-spacing: .18em; color: #d8333a; }
 .smash-card h2 { margin: 8px 0 6px; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; }
 .smash-card p { margin: 0 0 14px; font-size: 14px; color: #4b5563; font-weight: 600; }
 .smash-card input {
