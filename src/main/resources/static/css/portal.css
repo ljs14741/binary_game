@@ -1,0 +1,230 @@
+/*
+  게임 목록 화면(main.html)만 쓰는 디자인. 각 게임 화면은 건드리지 않음
+  공용 장난감·기울기는 binaryworld.kr/common/service.css 를 같이 씀
+  카드는 전부 같은 모양 유지 (신작을 띠·테두리로 띄우면 광고처럼 보여서)
+*/
+
+/* 공용 디자인이 쓰는 색 중 게임 색 파일에 없는 것만 채움 (기본 어둡게) */
+.bw-game-portal {
+  --bw-border-strong: rgba(255, 255, 255, 0.16);
+  --bw-faint: #6f6c66;
+  --bw-accent-2: #fbbf24;
+  --bw-accent-mid: #38bdf8;
+  --bw-glow-a: rgba(45, 212, 191, 0.16);
+  --bw-glow-b: rgba(251, 191, 36, 0.08);
+  --bw-grid: rgba(255, 255, 255, 0.05);
+  --bw-shadow-hover: 0 28px 60px rgba(0, 0, 0, 0.55);
+  --bw-radius: 22px;
+}
+
+html[data-theme="light"] .bw-game-portal {
+  --bw-border-strong: rgba(20, 20, 18, 0.16);
+  --bw-faint: #9a978e;
+  --bw-accent-2: #d97706;
+  --bw-accent-mid: #0ea5e9;
+  --bw-glow-a: rgba(20, 184, 166, 0.16);
+  --bw-glow-b: rgba(245, 158, 11, 0.12);
+  --bw-grid: rgba(20, 20, 18, 0.06);
+  --bw-shadow-hover: 0 26px 56px rgba(20, 20, 18, 0.16);
+}
+
+/* ===== 첫 화면 ===== */
+.bw-game-portal .bw-game-hero {
+  padding: clamp(2.6rem, 6vw, 4.6rem) 0 clamp(2rem, 4vw, 3rem);
+}
+
+.bw-game-portal .bw-game-hero-plane {
+  background:
+    radial-gradient(50% 70% at 50% 25%, var(--bw-glow-a), transparent 70%),
+    radial-gradient(35% 50% at 88% 85%, var(--bw-glow-b), transparent 70%),
+    radial-gradient(35% 50% at 10% 15%, var(--bw-glow-b), transparent 70%);
+}
+
+/* 원근감 있는 바닥 격자 */
+.bw-game-portal .bw-game-hero-plane::after {
+  content: "";
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: -30%;
+  height: 70%;
+  background-image:
+    linear-gradient(var(--bw-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bw-grid) 1px, transparent 1px);
+  background-size: 52px 52px;
+  transform: perspective(520px) rotateX(64deg);
+  transform-origin: bottom center;
+  -webkit-mask-image: linear-gradient(to top, #000 5%, transparent 80%);
+  mask-image: linear-gradient(to top, #000 5%, transparent 80%);
+}
+
+.bw-game-portal .bw-svc-toys {
+  z-index: 0;
+}
+
+.bw-game-portal .bw-game-hero-inner {
+  padding: 0;
+}
+
+.bw-game-portal .bw-svc-eyebrow {
+  justify-content: center;
+}
+
+.bw-game-portal .bw-game-headline {
+  font-size: clamp(2.5rem, 7vw, 4.4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+}
+
+.bw-game-portal .bw-game-lead {
+  margin-top: 1rem;
+  font-size: clamp(1rem, 1.6vw, 1.12rem);
+}
+
+/* 많이 하는 게임으로 바로 가는 칩 */
+.bw-game-quick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 1.4rem;
+}
+
+.bw-game-quick a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.4rem;
+  padding: 0 1rem;
+  border: 1px solid var(--bw-border-strong);
+  border-radius: 999px;
+  background: var(--bw-surface);
+  color: var(--bw-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.2s var(--bw-ease), color 0.2s var(--bw-ease), transform 0.2s var(--bw-ease);
+}
+
+.bw-game-quick a:hover {
+  border-color: var(--bw-accent);
+  color: var(--bw-accent);
+  transform: translateY(-2px);
+}
+
+/* ===== 목록 ===== */
+.bw-game-portal .bw-game-section {
+  padding-top: 1.4rem;
+}
+
+.bw-game-portal .bw-game-group + .bw-game-group {
+  margin-top: 2.6rem;
+}
+
+.bw-game-portal .bw-game-group-head {
+  margin-bottom: 1rem;
+}
+
+.bw-game-portal .bw-game-group-head h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.045em;
+}
+
+.bw-game-portal .bw-game-grid {
+  gap: 1rem;
+}
+
+.bw-game-portal .bw-game-card {
+  border-radius: var(--bw-radius);
+  background: var(--bw-surface-strong);
+  transition: transform 0.5s var(--bw-ease), border-color 0.35s var(--bw-ease), box-shadow 0.35s var(--bw-ease);
+}
+
+.bw-game-portal .bw-game-card.is-tilting {
+  transition: transform 0.08s linear, border-color 0.35s var(--bw-ease), box-shadow 0.35s var(--bw-ease);
+}
+
+.bw-game-portal .bw-game-card:hover {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
+  border-color: color-mix(in srgb, var(--bw-accent) 45%, transparent);
+  box-shadow: var(--bw-shadow-hover);
+}
+
+.bw-game-portal .bw-game-card img {
+  height: auto;
+  aspect-ratio: 16 / 10;
+  transition: transform 0.6s var(--bw-ease);
+}
+
+.bw-game-portal .bw-game-card:hover img {
+  transform: scale(1.05);
+}
+
+.bw-game-portal .bw-game-card-body {
+  gap: 0.3rem;
+  padding: 1rem 1.1rem 1.15rem;
+}
+
+.bw-game-portal .bw-game-card-kicker {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+}
+
+.bw-game-portal .bw-game-card h3 {
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.bw-game-portal .bw-game-card-body p {
+  font-size: 0.86rem;
+}
+
+.bw-game-portal .bw-game-card-wide img {
+  aspect-ratio: auto;
+}
+
+.bw-game-portal .bw-game-card-wide .bw-game-card-body {
+  padding: 1.4rem 1.6rem;
+}
+
+.bw-game-portal .bw-game-card-wide h3 {
+  font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+}
+
+.bw-game-portal .bw-game-card-wide .bw-game-card-body p {
+  font-size: 0.98rem;
+}
+
+@media (min-width: 761px) {
+  .bw-game-portal .bw-game-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .bw-game-portal .bw-game-grid {
+    gap: 0.7rem;
+  }
+
+  .bw-game-portal .bw-game-card-body {
+    padding: 0.75rem 0.8rem 0.9rem;
+  }
+
+  .bw-game-portal .bw-game-card h3 {
+    font-size: 0.95rem;
+  }
+
+  .bw-game-portal .bw-game-card-body p {
+    font-size: 0.78rem;
+  }
+
+  .bw-game-portal .bw-game-card-wide {
+    flex-direction: column;
+  }
+
+  .bw-game-portal .bw-game-card-wide img {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+}

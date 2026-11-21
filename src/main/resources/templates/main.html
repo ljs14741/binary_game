@@ -49,6 +49,9 @@
     <link rel="stylesheet" href="https://binaryworld.kr/common/guestbook.css">
     <link id="theme-style" rel="stylesheet" th:href="@{/css/main-dark.css}">
     <script th:src="@{/js/theme.js}"></script>
+    <!-- 목록 화면 디자인 (공용 장난감·기울기는 서비스 공용 파일, 로컬 확인 땐 BW_COMMON 으로 주소를 바꿀 수 있음) -->
+    <link rel="stylesheet" th:href="${@environment.getProperty('bw.common', 'https://binaryworld.kr')} + '/common/service.css'" href="https://binaryworld.kr/common/service.css">
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
 
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6890085609044109"
             crossorigin="anonymous"></script>
@@ -82,10 +85,25 @@
 <main class="bw-game-portal">
     <section class="bw-game-hero" aria-label="게임 포털 소개">
         <div class="bw-game-hero-plane" aria-hidden="true"></div>
+        <div class="bw-svc-toys" aria-hidden="true">
+            <span class="bw-toy bw-toy-pad" style="--x:6%;--y:24%;--s:76px;--d:7s;--r0:-10deg;--r1:6deg"></span>
+            <span class="bw-toy bw-toy-dice" style="--x:86%;--y:16%;--s:56px;--d:6.5s;--delay:-2s;--r0:8deg;--r1:-12deg"></span>
+            <span class="bw-toy bw-toy-star" style="--x:88%;--y:64%;--s:46px;--d:8s;--delay:-1s"></span>
+            <span class="bw-toy bw-toy-chip" style="--x:5%;--y:68%;--s:48px;--d:7.5s;--delay:-3s;--c1:#fca5a5;--c2:#dc2626">!</span>
+            <span class="bw-toy bw-toy-ball" style="--x:20%;--y:8%;--s:26px;--d:6s;--delay:-4s"></span>
+            <span class="bw-toy bw-toy-heart" style="--x:76%;--y:84%;--s:28px;--d:5.5s;--delay:-2s"></span>
+        </div>
         <div class="bw-game-hero-inner">
-            <p class="bw-game-brand">Binary World</p>
-            <h1 class="bw-game-headline">미니게임 포털</h1>
+            <p class="bw-svc-eyebrow">Mini Games</p>
+            <h1 class="bw-game-headline">미니게임 <span class="bw-svc-em">포털</span></h1>
             <p class="bw-game-lead">커피내기·점심내기·벌칙뽑기, 복불복 게임으로 공정하게. 사다리·룰렛 대신 지금 바로 즐기세요.</p>
+            <nav class="bw-game-quick" aria-label="많이 하는 게임">
+                <a href="/smash">회사 부수기</a>
+                <a href="/horserace">경마</a>
+                <a href="/pinball">핀볼 룰렛</a>
+                <a href="/wasabi">와사비 룰렛</a>
+                <a href="/ladder">사다리타기</a>
+            </nav>
         </div>
     </section>
 
@@ -99,7 +117,7 @@
             <div class="bw-game-group-head">
                 <h2>새로 나온 게임</h2>
             </div>
-            <a th:href="@{${featuredGame.path}}" class="bw-game-card bw-game-card-wide">
+            <a th:href="@{${featuredGame.path}}" class="bw-game-card bw-game-card-wide bw-tilt" data-tilt="3">
                 <img th:src="@{${featuredGame.card}}" th:alt="${featuredGame.name}"
                      width="600" height="400" decoding="async" loading="eager">
                 <div class="bw-game-card-body">
@@ -116,7 +134,7 @@
                 <p>커피내기·점심내기·벌칙뽑기, 여럿이 결과 뽑기</p>
             </div>
             <div class="bw-game-grid">
-                <a th:each="g, s : ${betGames}" th:href="@{${g.path}}" class="bw-game-card">
+                <a th:each="g, s : ${betGames}" th:href="@{${g.path}}" class="bw-game-card bw-tilt" data-tilt="5">
                     <img th:src="@{${g.card}}" th:alt="${g.name}"
                          width="600" height="400" decoding="async"
                          th:attr="loading=${s.first} ? 'eager' : 'lazy'">
@@ -135,7 +153,7 @@
                 <p>키우기·리듬·아케이드</p>
             </div>
             <div class="bw-game-grid">
-                <a th:each="g, s : ${soloGames}" th:href="@{${g.path}}" class="bw-game-card">
+                <a th:each="g, s : ${soloGames}" th:href="@{${g.path}}" class="bw-game-card bw-tilt" data-tilt="5">
                     <img th:src="@{${g.card}}" th:alt="${g.name}"
                          width="600" height="400" decoding="async"
                          th:attr="loading=${false} ? 'eager' : 'lazy'">
@@ -154,6 +172,7 @@
 
 <footer id="global-footer" aria-label="Binary World 푸터"></footer>
 
+<script th:src="${@environment.getProperty('bw.common', 'https://binaryworld.kr')} + '/common/service.js'" src="https://binaryworld.kr/common/service.js" defer></script>
 <script src="https://binaryworld.kr/common/header.js" defer></script>
 <script src="https://binaryworld.kr/common/footer.js" defer></script>
 <script src="https://binaryworld.kr/common/guestbook.js" defer></script>
