@@ -1,5 +1,7 @@
 package com.example.game.controller;
 
+import org.springframework.web.servlet.view.RedirectView;
+import org.springframework.http.HttpStatus;
 import com.example.game.service.VisitorService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -20,18 +22,11 @@ public class MainController {
         return "main";
     }
 
-    @GetMapping("/about")
-    public String about() {
-        return "common/about";
-    }
-
-    @GetMapping("/privacy-policy")
-    public String privacyPolicy() {
-        return "common/privacy-policy";
-    }
-
-    @GetMapping("/contact")
-    public String contact() {
-        return "common/contact";
+    // 소개·문의·개인정보는 메인 한 곳에서 관리함 (영구 이동)
+    @GetMapping({"/about", "/contact", "/privacy-policy"})
+    public RedirectView legalPage(HttpServletRequest request) {
+        RedirectView view = new RedirectView("https://binaryworld.kr" + request.getRequestURI());
+        view.setStatusCode(HttpStatus.MOVED_PERMANENTLY);
+        return view;
     }
 }

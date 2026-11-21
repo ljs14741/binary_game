@@ -30,10 +30,7 @@ public class SitemapController {
     }
 
     private static final List<Page> STATIC_PAGES = List.of(
-            new Page("/", "1.00", "weekly", "2026-08-30"),
-            new Page("/about", "0.30", "monthly", "2026-07-22"),
-            new Page("/privacy-policy", "0.30", "monthly", "2026-07-22"),
-            new Page("/contact", "0.30", "monthly", "2026-07-22")
+            new Page("/", "1.00", "weekly", "2026-08-30")
     );
 
     @GetMapping(value = "/sitemap.xml", produces = "application/xml;charset=UTF-8")
