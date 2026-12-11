@@ -121,6 +121,15 @@ html[data-theme="light"] .bw-game-portal {
   margin-top: 2.6rem;
 }
 
+/* 목록 중간 광고. 사이에 끼면 묶음 간격 규칙이 안 먹어서 여기서 맞춤 */
+.bw-game-portal .bw-game-ad {
+  margin-top: 2.6rem;
+}
+
+.bw-game-portal .bw-game-ad + .bw-game-group {
+  margin-top: 2.6rem;
+}
+
 .bw-game-portal .bw-game-group-head {
   margin-bottom: 1rem;
 }
