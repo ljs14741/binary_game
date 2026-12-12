@@ -87,7 +87,7 @@ public final class GameCatalog {
     static final Map<String, String> EXTERNAL_CARDS = Map.of("/forgewall", "/forgewall-play/promo/card.png");
 
     /** 메인 맨 위 "새로 나온 게임" 칸. 새 게임이 나오면 여기만 바꿈. 아래 묶음에도 그대로 나옴 */
-    public static final String FEATURED = "/smash";
+    public static final String FEATURED = "/forgewall";
 
     static final Set<String> PNG_CARDS = Set.of("/roulette", "/wheel", "/rhythm", "/press", "/pinball", "/penguin", "/smash");
 
