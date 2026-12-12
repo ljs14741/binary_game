@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko" th:lang="${lang}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!--/*
+      모루디펜스(Forgewall). 글자는 i18n/messages*.properties 의 forgewall.* 키 (ko 정본, en). ja 는 안 함 (GameCatalog langs = en).
+      게임은 iframe 으로 /forgewall-play/ 를 부름 — 게임 빌드는 이 공개 저장소에 없고 서버 /srv/forgewall 을 Caddy 가 서빙.
+      og·카드 그림도 같은 이유로 /forgewall-play/promo/ 에 있음.
+    */-->
+    <title th:text="#{forgewall.meta.title}">모루디펜스 – 성벽 무기를 망치로 강화하는 무료 강화 디펜스 게임 | Binary World</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" th:content="#{forgewall.meta.description}" content="성벽 자리에 무기를 놓고 망치로 강화해 몬스터를 막는 디펜스 게임.">
+    <meta name="keywords" th:content="#{forgewall.meta.keywords}" content="모루디펜스, 강화 디펜스, 타워 디펜스">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="Binary World">
+    <meta property="og:type" content="website">
+    <meta property="og:title" th:content="#{forgewall.meta.ogTitle}" content="모루디펜스 – 망치로 강화하는 디펜스 | Binary World">
+    <meta property="og:description" th:content="#{forgewall.meta.ogDescription}" content="무기를 성벽에 놓고 강화! +10부터 실패하면 0강.">
+    <meta property="og:image" content="https://game.binaryworld.kr/forgewall-play/promo/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" th:content="${canonicalUrl}" content="https://game.binaryworld.kr/forgewall">
+    <meta property="og:locale" th:content="${lang == 'ko' ? 'ko_KR' : 'en_US'}" content="ko_KR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" th:content="#{forgewall.meta.ogTitle}" content="모루디펜스 – 망치로 강화하는 디펜스 | Binary World">
+    <meta name="twitter:description" th:content="#{forgewall.meta.ogDescription}" content="무기를 성벽에 놓고 강화! +10부터 실패하면 0강.">
+    <meta name="twitter:image" content="https://game.binaryworld.kr/forgewall-play/promo/og.png">
+    <link rel="icon" href="/img/favicon/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-icon-180x180.png">
+    <link rel="manifest" href="/img/favicon/manifest.json">
+    <meta name="theme-color" content="#0b0d10">
+    <th:block th:replace="~{fragments/i18n :: hreflang}"/>
+    <script type="application/ld+json" th:inline="javascript">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": [[#{forgewall.ld.name}]],
+      "alternateName": [[${ {#messages.msg('forgewall.ld.alt1'), #messages.msg('forgewall.ld.alt2'), #messages.msg('forgewall.ld.alt3')} }]],
+      "url": [[${canonicalUrl}]],
+      "image": "https://game.binaryworld.kr/forgewall-play/promo/og.png",
+      "description": [[#{forgewall.ld.description}]],
+      "genre": ["Strategy", "Tower Defense"],
+      "gamePlatform": ["Web Browser", "Mobile"],
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Web",
+      "inLanguage": [[${lang}]],
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "keywords": [[#{forgewall.ld.keywords}]]
+    }
+    </script>
+    <link id="bw-pretendard" rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet" href="https://binaryworld.kr/common/header.css">
+    <link rel="stylesheet" href="https://binaryworld.kr/common/footer.css">
+    <link rel="stylesheet" href="https://binaryworld.kr/common/guestbook.css">
+    <link id="theme-style" rel="stylesheet" th:href="@{/css/main-dark.css}">
+    <script th:src="@{/js/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/forgewall.css}">
+    <!--/* 자동광고: 다른 게임과 같음. application.yml forgewall.ads-enabled=false (또는 환경변수 FORGEWALL_ADS_ENABLED=false) 면 안 넣음 */-->
+    <script th:if="${adsEnabled}" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6890085609044109"
+            crossorigin="anonymous"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0TSFJBQ41N"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0TSFJBQ41N');
+    </script>
+</head>
+<body class="bw-game-body">
+<header id="global-header" aria-label="Binary World 공통 메뉴"></header>
+<div class="bw-fw-shell">
+    <div class="nav-back">
+        <a href="/" class="back-btn" th:text="#{common.back}">← 게임 목록</a>
+    </div>
+    <div th:replace="~{fragments/i18n :: langSwitch}"></div>
+    <h1 class="game-title" th:text="#{forgewall.ui.title}">모루디펜스</h1>
+    <p class="game-desc" th:utext="#{forgewall.ui.lead}">무기를 성벽에 놓고 망치로 강화하세요.</p>
+
+    <!--/* 게임 박스. 폰은 세로(9:16), PC 는 가로(16:9) — 게임이 iframe 비율을 보고 배치를 고름. 광고는 이 박스 밖에만 */-->
+    <div class="bw-fw-stage">
+        <iframe id="fw-frame" th:src="${playUrl + '?lang=' + lang}" src="/forgewall-play/?lang=ko"
+                th:title="#{forgewall.ui.frame}" title="모루디펜스 게임 화면"
+                allow="fullscreen; autoplay" allowfullscreen loading="eager"></iframe>
+    </div>
+
+    <div th:replace="~{fragments/share :: shareBar}"></div>
+
+    <!--/* 검색엔진이 읽을 본문 (게임 안 글자는 못 읽음) */-->
+    <section class="bw-fw-help">
+        <h2 th:text="#{forgewall.help.title}">모루디펜스는 어떤 게임인가요</h2>
+        <p th:text="#{forgewall.help.intro}">몬스터가 길을 따라 성문으로 몰려옵니다.</p>
+        <h2 th:text="#{forgewall.help.howTitle}">하는 법</h2>
+        <ol>
+            <li th:utext="#{forgewall.help.h1}">카드를 눌러 무기를 받고 성벽 칸으로 끌어 놓으세요.</li>
+            <li th:utext="#{forgewall.help.h2}">무기를 누르고 강화.</li>
+            <li th:utext="#{forgewall.help.h3}">같은 무기 3개는 합체.</li>
+            <li th:utext="#{forgewall.help.h4}">웨이브 5·10·15 에 모루.</li>
+        </ol>
+        <h2 th:text="#{forgewall.help.metaTitle}">판이 끝나면</h2>
+        <p th:text="#{forgewall.help.meta}">광석으로 영구 강화.</p>
+    </section>
+</div>
+<div th:replace="~{fragments/other-games :: otherGames}"></div>
+<div id="bw-guestbook" aria-label="방명록"></div>
+<footer id="global-footer" aria-label="Binary World 푸터"></footer>
+<script>
+    // 게임(iframe) 이 보내는 GA 이벤트를 받아 이 페이지의 gtag 로 보냄. 같은 주소(origin)·forgewall_ 이름만 받음
+    window.addEventListener('message', function (e) {
+        if (e.origin !== location.origin) return;
+        var d = e.data;
+        if (!d || d.source !== 'forgewall' || d.type !== 'ga' || typeof d.name !== 'string' || !/^forgewall_[a-z0-9_]{1,40}$/.test(d.name)) return;
+        var p = {};
+        if (d.params && typeof d.params === 'object') {
+            Object.keys(d.params).slice(0, 25).forEach(function (k) {
+                var v = d.params[k];
+                if (typeof v === 'string' || typeof v === 'number') p[k] = typeof v === 'string' ? v.slice(0, 100) : v;
+            });
+        }
+        if (typeof gtag === 'function') gtag('event', d.name, p);
+    });
+</script>
+<script src="https://binaryworld.kr/common/header.js" defer></script>
+<script src="https://binaryworld.kr/common/footer.js" defer></script>
+<script src="https://binaryworld.kr/common/guestbook.js" defer></script>
+</body>
+</html>

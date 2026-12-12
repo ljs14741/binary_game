@@ -1,5 +1,6 @@
 package com.example.game.common;
 
+import com.example.game.controller.ForgewallController;
 import com.example.game.controller.GameController;
 import com.example.game.controller.MainController;
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,7 +16,7 @@ import java.util.List;
  * <p>이렇게 해두면 게임을 추가할 때 컨트롤러를 고칠 필요가 없다.
  * 화면을 그리는 컨트롤러에만 붙여서 API 응답에는 불필요하게 끼지 않게 한다.
  */
-@ControllerAdvice(assignableTypes = {MainController.class, GameController.class})
+@ControllerAdvice(assignableTypes = {MainController.class, GameController.class, ForgewallController.class})
 public class GameCatalogAdvice {
 
     /** 게임 하단 "다른 게임" 스트립에 몇 개까지 보여줄지. 가로 스크롤이라 그리드 때보다 여유가 있다.

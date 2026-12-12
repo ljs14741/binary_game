@@ -77,6 +77,11 @@ spring:
       max-file-size: 10MB
       max-request-size: 10MB
 
+# 모루디펜스 페이지. ads-enabled=false 면 광고 스크립트를 안 넣음 (도커 환경변수 FORGEWALL_ADS_ENABLED=false 도 됨)
+forgewall:
+  ads-enabled: true
+  play-url: /forgewall-play/
+
 file:
 #  upload-dir: C:/workspace/uploads/
   upload-dir: /home/uploads/

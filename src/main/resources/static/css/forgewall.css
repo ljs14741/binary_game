@@ -1,0 +1,57 @@
+/*
+  모루디펜스 — 게임은 iframe(/forgewall-play/) 안. 박스 비율로 게임이 세로·가로 배치를 고름
+  (가로 = 폭/높이 > 1.25 이고 높이 500px 이상, 그 밖은 세로). 광고는 박스 밖에만 들어가게 박스 안엔 아무것도 안 둠
+*/
+.bw-fw-shell {
+  width: min(1200px, calc(100% - 1rem));
+  margin: 0 auto;
+  padding: 0.65rem 0 1.75rem;
+}
+
+/* 폰: 세로 9:16. 위아래로 스크롤 잡을 여백을 남김 (iframe 위를 끌면 페이지가 안 움직임) */
+.bw-fw-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  max-height: calc(100dvh - 120px);
+  margin: 0.75rem auto 1rem;
+  overflow: hidden;
+  border: 1px solid var(--bw-border);
+  border-radius: 1rem;
+  background: #120c08;
+}
+
+/* PC 가로 창: 16:9 (게임 가로 배치 1600x900) */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .bw-fw-stage {
+    aspect-ratio: 16 / 9;
+    max-height: calc(100vh - 140px);
+  }
+}
+
+/* 높이 제한에 걸리면 비율 유지한 채 가운데로 */
+@supports (aspect-ratio: 1) {
+  .bw-fw-stage { max-width: calc((100dvh - 120px) * 9 / 16); }
+  @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+    .bw-fw-stage { max-width: calc((100vh - 140px) * 16 / 9); }
+  }
+}
+
+.bw-fw-stage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.bw-fw-help {
+  max-width: 760px;
+  margin: 1.5rem auto 0;
+  line-height: 1.75;
+  color: var(--bw-text);
+}
+.bw-fw-help h2 { font-size: 1.15rem; margin: 1.4rem 0 0.4rem; }
+.bw-fw-help ol { padding-left: 1.3rem; }
+.bw-fw-help li { margin: 0.25rem 0; }

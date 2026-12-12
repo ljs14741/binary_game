@@ -3,6 +3,7 @@ package com.example.game.common;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -63,6 +64,10 @@ public final class GameCatalog {
          * 기본은 WebP 이고, PNG_CARDS 에 든 것만 PNG 다.
          */
         public String card() {
+            String ext = EXTERNAL_CARDS.get(path);
+            if (ext != null) {
+                return ext;
+            }
             return "/img/cards" + path + (PNG_CARDS.contains(path) ? ".png" : ".webp");
         }
     }
@@ -76,7 +81,10 @@ public final class GameCatalog {
      * 나중에 도구가 생기면 WebP 로 다시 구워 여기서 지우면 된다.
      */
     /** 혼자 즐기는 게임 (키우기·리듬·아케이드). 메인에서 "내기·복불복"과 나눠 보여줌. 여기 없는 건 전부 내기·복불복 */
-    static final Set<String> SOLO = Set.of("/penguin", "/rhythm", "/kimchi", "/dodge", "/smash");
+    static final Set<String> SOLO = Set.of("/penguin", "/rhythm", "/kimchi", "/dodge", "/smash", "/forgewall");
+
+    /** 카드 그림이 이 저장소 밖에 있는 게임. 모루디펜스는 그림 키트 라이선스상 게임 그림을 공개 저장소에 못 올려서 게임 빌드(/forgewall-play/)에 같이 둠 */
+    static final Map<String, String> EXTERNAL_CARDS = Map.of("/forgewall", "/forgewall-play/promo/card.png");
 
     /** 메인 맨 위 "새로 나온 게임" 칸. 새 게임이 나오면 여기만 바꿈. 아래 묶음에도 그대로 나옴 */
     public static final String FEATURED = "/smash";
@@ -98,6 +106,8 @@ public final class GameCatalog {
                     "커피내기·점심내기·벌칙뽑기 · 사다리·룰렛 대체", "2026-09-21", Set.of("en", "ja")),
             new Game("/smash", "가족같은 회사 부수기 3D", "Smash",
                     "우리 회사를 실제 지도에서 3D로 부수기 · 스트레스 해소", "2026-10-24"),
+            new Game("/forgewall", "모루디펜스", "Defense",
+                    "성벽 위 무기를 망치로 강화 · +10 부터 실패하면 0강 · 강화 디펜스", "2026-12-12", Set.of("en")),
             new Game("/rhythm", "뿌셔뿌셔 리듬게임", "Rhythm",
                     "리듬 듣고 똑같이 따라 쳐서 벽·창문·굴뚝 부수기 · 버튼 하나 리듬게임", "2026-09-21", Set.of("en", "ja")),
             new Game("/ladder", "사다리타기 워터슬라이드", "Ladder",
