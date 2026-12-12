@@ -84,7 +84,7 @@ public final class GameCatalog {
     static final Set<String> SOLO = Set.of("/penguin", "/rhythm", "/kimchi", "/dodge", "/smash", "/forgewall");
 
     /** 카드 그림이 이 저장소 밖에 있는 게임. 모루디펜스는 그림 키트 라이선스상 게임 그림을 공개 저장소에 못 올려서 게임 빌드(/forgewall-play/)에 같이 둠 */
-    static final Map<String, String> EXTERNAL_CARDS = Map.of("/forgewall", "/forgewall-play/promo/card.png");
+    static final Map<String, String> EXTERNAL_CARDS = Map.of("/forgewall", "/forgewall-play/promo/card.png?v=2");
 
     /** 메인 맨 위 "새로 나온 게임" 칸. 새 게임이 나오면 여기만 바꿈. 아래 묶음에도 그대로 나옴 */
     public static final String FEATURED = "/forgewall";
