@@ -140,6 +140,7 @@
                         <button type="button" data-act="restart" th:text="#{pinball.js.btnRestart}">🔁 같은 참가자로 다시하기</button>
                         <button type="button" data-act="setup" class="sub" th:text="#{pinball.js.btnNewSetup}">✏️ 새로 입력</button>
                     </div>
+                    <div th:replace="~{fragments/result-next :: resultNext('#pb-result [data-act=restart]', '.pb-result-kicker, .pb-result-name')}"></div>
                 </div>
             </div>
 

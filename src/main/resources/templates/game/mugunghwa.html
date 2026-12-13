@@ -138,6 +138,7 @@
                         <button type="button" data-act="restart" th:text="#{mugunghwa.js.btnRestart}">🔄 같은 참가자로 재시작</button>
                         <button type="button" data-act="setup" class="sub" th:text="#{mugunghwa.js.btnNewSetup}">✏️ 새로 설정</button>
                     </div>
+                    <div th:replace="~{fragments/result-next :: resultNext('#mg-result [data-act=restart]', '.mg-result-kicker, .mg-result-name')}"></div>
                 </div>
             </div>
 

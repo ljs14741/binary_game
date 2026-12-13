@@ -157,6 +157,7 @@
                     <p class="bw-wheel-result-title" id="wheel-result-title"></p>
                     <button type="button" class="bw-wheel-btn" id="wheel-again" th:text="#{wheel.ui.again}">다시 돌리기</button>
                     <button type="button" class="bw-wheel-btn bw-wheel-btn-ghost" id="wheel-setup-again" th:text="#{wheel.ui.edit}">목록 고치기</button>
+                    <div th:replace="~{fragments/result-next :: resultNext('#wheel-again', '.bw-wheel-result-kicker, #wheel-result-title')}"></div>
                 </div>
             </div>
         </div>

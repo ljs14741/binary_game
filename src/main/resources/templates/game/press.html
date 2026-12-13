@@ -100,6 +100,7 @@
                     <span class="bw-press-result-detail" id="press-result-detail"></span>
                     <button type="button" class="bw-press-btn" id="press-again" th:text="#{press.ui.again}">한 판 더</button>
                     <button type="button" class="bw-press-btn bw-press-btn-ghost" id="press-setup-again" th:text="#{press.ui.setup}">인원 다시 고르기</button>
+                    <div th:replace="~{fragments/result-next :: resultNext('#press-again', '#press-result-title')}"></div>
                 </div>
             </div>
         </div>

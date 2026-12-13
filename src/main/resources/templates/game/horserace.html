@@ -133,6 +133,7 @@
                         <button type="button" data-act="restart" th:text="#{horserace.js.btnRestart}">🔄 같은 참가자로 재시작</button>
                         <button type="button" data-act="setup" class="sub" th:text="#{horserace.js.btnNewSetup}">✏️ 새로 설정</button>
                     </div>
+                    <div th:replace="~{fragments/result-next :: resultNext('#hr-result [data-act=restart]', '.hr-result-kicker, .hr-result-name')}"></div>
                 </div>
             </div>
 

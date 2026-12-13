@@ -1,0 +1,57 @@
+package com.example.game.service;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.Properties;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class GameCatalogTest {
+
+    private Properties messages(String file) throws Exception {
+        Properties p = new Properties();
+        try (var in = new InputStreamReader(getClass().getResourceAsStream("/i18n/" + file), StandardCharsets.UTF_8)) {
+            p.load(in);
+        }
+        return p;
+    }
+
+    // 결과 카드 추천 짝: 양쪽 다 목록에 있는 게임이고, 자기 자신이나 회사 부수기·모루디펜스는 아님
+    @Test
+    void nextAfterResultPointsToRealBetGame() {
+        for (Map.Entry<String, String> e : GameCatalog.NEXT_AFTER_RESULT.entrySet()) {
+            assertNotNull(GameCatalog.byPath(e.getKey()), e.getKey());
+            GameCatalog.Game next = GameCatalog.nextAfterResult(e.getKey());
+            assertNotNull(next, e.getKey());
+            assertNotEquals(e.getKey(), next.path());
+            assertTrue(!next.solo(), "혼자 하는 게임은 추천 안 함: " + next.path());
+        }
+        assertNull(GameCatalog.nextAfterResult("/smash"));
+        assertNull(GameCatalog.nextAfterResult("/forgewall"));
+        assertNull(GameCatalog.nextAfterResult(null));
+        assertEquals("/mugunghwa", GameCatalog.nextAfterResult("/horserace").path());
+    }
+
+    // 추천 게임 이름이 세 언어 파일에 다 있어야 결과 카드에 ??키?? 가 안 뜸
+    @Test
+    void nextGameNamesExistInEveryLanguage() throws Exception {
+        for (String file : new String[]{"messages.properties", "messages_en.properties", "messages_ja.properties"}) {
+            Properties p = messages(file);
+            for (String target : GameCatalog.NEXT_AFTER_RESULT.values()) {
+                String key = "common.result.name." + target.substring(1);
+                assertNotNull(p.getProperty(key), file + " " + key);
+            }
+            for (String key : new String[]{"common.result.send", "common.result.rec", "common.result.kakaoDesc",
+                    "common.result.kakaoButton", "common.result.copied"}) {
+                assertNotNull(p.getProperty(key), file + " " + key);
+            }
+        }
+    }
+}

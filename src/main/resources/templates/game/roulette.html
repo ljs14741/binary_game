@@ -103,6 +103,7 @@
                     <span class="bw-roul-result-detail" id="roulette-result-detail"></span>
                     <button type="button" class="bw-roul-btn" id="roulette-again" th:text="#{roulette.ui.again}">한 판 더</button>
                     <button type="button" class="bw-roul-btn bw-roul-btn-ghost" id="roulette-setup-again" th:text="#{roulette.ui.setup}">인원 다시 고르기</button>
+                    <div th:replace="~{fragments/result-next :: resultNext('#roulette-again', '#roulette-result-title')}"></div>
                 </div>
             </div>
         </div>

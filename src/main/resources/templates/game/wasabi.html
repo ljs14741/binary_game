@@ -100,6 +100,7 @@
                 <p class="bw-wasabi-overlay-title" id="wasabi-result-title"></p>
                 <span class="bw-wasabi-overlay-detail" id="wasabi-result-detail"></span>
                 <button type="button" class="bw-wasabi-btn" id="wasabi-restart" th:text="#{wasabi.ui.restart}">다시하기</button>
+                <div th:replace="~{fragments/result-next :: resultNext('#wasabi-restart', '#wasabi-result-title')}"></div>
             </div>
         </div>
     </section>

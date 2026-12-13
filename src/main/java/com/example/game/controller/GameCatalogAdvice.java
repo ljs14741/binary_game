@@ -100,4 +100,21 @@ public class GameCatalogAdvice {
     public List<GameCatalog.Game> otherGames(HttpServletRequest request) {
         return GameCatalog.others(request.getRequestURI(), OTHER_GAMES_LIMIT);
     }
+
+    /** 결과 카드 "이것도 해볼래?" 다음 게임. 내기 게임 8개만 있고 나머지는 null */
+    @ModelAttribute("resultNext")
+    public GameCatalog.Game resultNext(HttpServletRequest request) {
+        return GameCatalog.nextAfterResult(request.getRequestURI());
+    }
+
+    /** 다음 게임 주소. 지금 언어 번역이 있으면 그 언어 주소로 (/en/horserace) */
+    @ModelAttribute("resultNextUrl")
+    public String resultNextUrl(HttpServletRequest request) {
+        GameCatalog.Game next = resultNext(request);
+        if (next == null) {
+            return null;
+        }
+        String l = lang(request);
+        return !"ko".equals(l) && next.hasLang(l) ? "/" + l + next.path() : next.path();
+    }
 }

@@ -113,6 +113,7 @@
                     <button type="button" class="bw-ladder-btn" id="ladder-next" th:text="#{ladder.ui.next}">다음 사람</button>
                     <button type="button" class="bw-ladder-btn" id="ladder-restart" hidden th:text="#{ladder.ui.restart}">같은 설정으로 한 판 더</button>
                     <button type="button" class="bw-ladder-btn bw-ladder-btn-ghost" id="ladder-setup-again" hidden th:text="#{ladder.ui.setup}">인원·꽝 다시 고르기</button>
+                    <div th:replace="~{fragments/result-next :: resultNext('#ladder-restart', '#ladder-result-detail')}"></div>
                 </div>
             </div>
         </div>

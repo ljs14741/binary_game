@@ -149,6 +149,29 @@ public final class GameCatalog {
         return null;
     }
 
+    /**
+     * 내기 게임 결과 카드 맨 아래 "이것도 해볼래?" 한 줄에 띄울 다음 게임 (게임별 고정 짝).
+     * 고른 기준: 같은 내기·복불복 무리가 바로 한 판 더 할 만한 것 중 체류가 긴 게임으로 보냄
+     * (경마 133초·무궁화 148초·와사비 137초, 2026-10 진단 기준). 경마↔무궁화는 참가자 이름 그대로 쓰는 1등·꼴찌 뽑기라 서로 묶음.
+     * 회사 부수기는 결과 화면 추천을 안 넣기로 함(2026-11-11). 모루디펜스는 혼자 하는 게임이라 여기선 빼고 아래 "다른 게임" 줄 맨 앞에 둠.
+     * 여기 없는 게임은 결과 카드에 추천 줄이 안 나옴
+     */
+    static final Map<String, String> NEXT_AFTER_RESULT = Map.of(
+            "/horserace", "/mugunghwa",
+            "/mugunghwa", "/horserace",
+            "/pinball", "/horserace",
+            "/wheel", "/horserace",
+            "/ladder", "/horserace",
+            "/roulette", "/wasabi",
+            "/wasabi", "/horserace",
+            "/press", "/wasabi"
+    );
+
+    /** 결과 카드에 추천할 다음 게임. 없으면 null */
+    public static Game nextAfterResult(String currentPath) {
+        return currentPath == null ? null : byPath(NEXT_AFTER_RESULT.get(currentPath));
+    }
+
     /** "다른 게임" 섹션에서 늘 맨 앞에 두는 개수. 현재 게임을 뺀 목록의 앞에서부터 센다 */
     static final int FIXED_OTHERS = 3;
 

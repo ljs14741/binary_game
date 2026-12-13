@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/*
+  내기 게임 결과 카드 맨 아래 "단톡방에 결과 보내기" 버튼 + "이것도 해볼래? ○○ →" 한 줄.
+
+  쓰는 법 — 결과 카드 안, 기존 "다시하기·새로 설정" 버튼 아래에 둠
+    <div th:replace="~{fragments/result-next :: resultNext('#hr-result [data-act=restart]', '.hr-result-kicker, .hr-result-name')}"></div>
+    1번째 인자: 이 카드의 "같은 참가자로 다시" 버튼 (클릭 측정용. 이 버튼이 hidden 이면 이 묶음도 숨김 — 사다리는 마지막 사람 뒤에만 보이게)
+    2번째 인자: 결과 문구를 읽어 올 요소들. 보낼 때 textContent 를 이어 붙임 (예: "💣 벌칙 당첨! 민수")
+
+  배치 원칙 (2026-12-13 사장 확정): 다시하기가 제일 크고 맨 위, 이 묶음은 그 아래 작게. 팝업·자동 이동 없음
+  보내기: 한국어 페이지는 카카오톡 공유(공유 조각과 같은 키·SDK), 안 되면 결과 문구+링크 복사. 다른 언어는 기기 공유 → 복사
+  다음 게임: GameCatalog.NEXT_AFTER_RESULT 게임별 고정 짝 (GameCatalogAdvice 가 resultNext·resultNextUrl 로 넣어 줌)
+  GA 이벤트 (2주 뒤 재시작 비율이 떨어지면 추천 줄 빼는 판정용, EXPERIMENTS 참고)
+    result_view    결과 카드가 화면에 뜰 때마다 1번 {game}
+    result_restart 같은 참가자로 다시 클릭 {game}
+    result_send    결과 보내기 클릭 {game, method: kakao·share·copy}
+    result_rec_click 추천 게임 클릭 {game, to}
+*/-->
+<div class="bw-result-next" th:fragment="resultNext(restartSel, textSel)"
+     th:attr="data-restart=${restartSel},data-text=${textSel},data-game=${currentGame != null ? currentGame.path.substring(1) : ''},data-lang=${lang}">
+    <style>
+        .bw-result-next {
+            width: 100%;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .bw-result-next[hidden] {
+            display: none;
+        }
+
+        /* 다시하기보다 눈에 덜 띄게: 테두리만, 글자는 카드 색 그대로 */
+        .bw-result-next .bw-rn-send {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            min-height: 44px;
+            margin: 0;
+            padding: 8px 12px;
+            border: 1px solid rgba(128, 128, 128, 0.5);
+            border-radius: 12px;
+            background: transparent;
+            box-shadow: none;
+            color: inherit;
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .bw-result-next .bw-rn-send:active {
+            transform: translateY(1px);
+        }
+
+        .bw-result-next .bw-rn-rec {
+            display: inline-block;
+            margin-top: 10px;
+            color: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            opacity: 0.8;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .bw-result-next .bw-rn-rec b {
+            font-weight: 800;
+        }
+
+        .bw-result-next .bw-rn-toast {
+            min-height: 0;
+            margin: 6px 0 0;
+            font-size: 0.78rem;
+            font-weight: 600;
+            opacity: 0.85;
+        }
+
+        .bw-result-next .bw-rn-toast:empty {
+            display: none;
+        }
+    </style>
+    <button type="button" class="bw-rn-send" data-rn="send" th:text="#{common.result.send}">💬 단톡방에 결과 보내기</button>
+    <p class="bw-rn-toast" role="status" aria-live="polite"></p>
+    <a th:if="${resultNext != null}" class="bw-rn-rec" th:href="${resultNextUrl}" th:attr="data-to=${resultNext.path.substring(1)}"
+       href="/pinball" data-to="pinball"><span th:text="#{common.result.rec}">이것도 해볼래?</span>
+        <b th:text="#{${'common.result.name.' + resultNext.path.substring(1)}}">핀볼룰렛</b> →</a>
+    <script th:inline="javascript">
+    (function () {
+        var root = document.currentScript.closest('.bw-result-next');
+        if (!root) return;
+        var MSG = {
+            kakaoDesc:   /*[[#{common.result.kakaoDesc}]]*/ '{0} 결과예요. 다음 내기는 이걸로 해 봐요',
+            kakaoButton: /*[[#{common.result.kakaoButton}]]*/ '나도 해보기',
+            copied:      /*[[#{common.result.copied}]]*/ '결과와 링크를 복사했어요. 단톡방에 붙여 넣어 주세요',
+            copyFail:    /*[[#{common.share.copyFail}]]*/ '복사에 실패했어요. 주소창에서 복사해 주세요'
+        };
+        var KAKAO_KEY = '8b68c737be6b8e9a8007c61ee6f9b8da';
+        var KAKAO_SDK = 'https://developers.kakao.com/sdk/js/kakao.min.js';
+        var game = root.getAttribute('data-game') || '';
+        var isKo = (root.getAttribute('data-lang') || 'ko') === 'ko';
+        var card = root.parentElement;
+        var restart = document.querySelector(root.getAttribute('data-restart') || '');
+
+        function track(name, params) {
+            if (typeof window.gtag === 'function') window.gtag('event', name, params);
+        }
+
+        // 다시하기 버튼이 숨어 있으면 같이 숨김 (사다리: 마지막 사람 결과 전까지)
+        function syncHidden() { root.hidden = !!(restart && restart.hidden); }
+        if (restart) {
+            syncHidden();
+            new MutationObserver(syncHidden).observe(restart, { attributes: true, attributeFilter: ['hidden'] });
+            restart.addEventListener('click', function () { track('result_restart', { game: game }); });
+        }
+
+        // 결과 카드가 화면에 뜰 때마다 한 번 (재시작 비율의 분모)
+        if ('IntersectionObserver' in window) {
+            var shown = false;
+            new IntersectionObserver(function (es) {
+                var on = es.some(function (e) { return e.isIntersecting; });
+                if (on && !shown) {
+                    track('result_view', { game: game });
+                    if (isKo) loadKakao().catch(function () {});   // 누르는 순간 기다리지 않게 미리 받아 둠
+                }
+                shown = on;
+            }).observe(root);
+        }
+
+        function resultText() {
+            var parts = [];
+            (root.getAttribute('data-text') || '').split(',').forEach(function (sel) {
+                var el = sel.trim() && card.querySelector(sel.trim()) || (sel.trim() && document.querySelector(sel.trim()));
+                var t = el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+                if (t) parts.push(t);
+            });
+            return parts.join(' ');
+        }
+        var h1 = document.querySelector('h1.game-title');
+        var gameName = h1 ? h1.textContent.trim() : document.title;
+        var canon = document.querySelector('link[rel="canonical"]');
+        var pageUrl = canon ? canon.href : location.href.split('?')[0];
+        var shareUrl = pageUrl + (pageUrl.indexOf('?') < 0 ? '?' : '&') + 'utm_source=kakao&utm_medium=share&utm_campaign=result';
+        var ogImg = document.querySelector('meta[property="og:image"]');
+
+        var toastEl = root.querySelector('.bw-rn-toast');
+        var toastTimer = 0;
+        function toast(msg) {
+            toastEl.textContent = msg;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { toastEl.textContent = ''; }, 2600);
+        }
+
+        // 공유 조각(share.html)과 같은 복사 방식: 클립보드 API 가 1초 안에 안 끝나면 구식 방법
+        function copyLegacy(text) {
+            return new Promise(function (res, rej) {
+                var ta = document.createElement('textarea');
+                ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy') ? res() : rej(new Error('execCommand')); } catch (e) { rej(e); }
+                document.body.removeChild(ta);
+            });
+        }
+        function copyText(text) {
+            if (!(navigator.clipboard && window.isSecureContext)) return copyLegacy(text);
+            var timeout = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 1000); });
+            return Promise.race([navigator.clipboard.writeText(text), timeout]).catch(function () { return copyLegacy(text); });
+        }
+        function copyResult(text) {
+            track('result_send', { game: game, method: 'copy' });
+            copyText(text + '\n' + gameName + ' → ' + pageUrl).then(function () { toast(MSG.copied); }, function () { toast(MSG.copyFail); });
+        }
+
+        var kakaoLoading = null;
+        function loadKakao() {
+            if (window.Kakao) return Promise.resolve();
+            if (kakaoLoading) return kakaoLoading;
+            kakaoLoading = new Promise(function (res, rej) {
+                var s = document.createElement('script');
+                s.src = KAKAO_SDK; s.async = true; s.onload = res; s.onerror = rej;
+                document.head.appendChild(s);
+            });
+            return kakaoLoading;
+        }
+        root.querySelector('[data-rn="send"]').addEventListener('click', function () {
+            var text = resultText() || gameName;
+            if (isKo) {
+                loadKakao().then(function () {
+                    if (!Kakao.isInitialized()) Kakao.init(KAKAO_KEY);
+                    Kakao.Share.sendDefault({
+                        objectType: 'feed',
+                        content: {
+                            title: text,
+                            description: MSG.kakaoDesc.replace('{0}', gameName),
+                            imageUrl: ogImg ? ogImg.content : '',
+                            link: { mobileWebUrl: shareUrl, webUrl: shareUrl }
+                        },
+                        buttons: [{ title: MSG.kakaoButton, link: { mobileWebUrl: shareUrl, webUrl: shareUrl } }]
+                    });
+                    track('result_send', { game: game, method: 'kakao' });
+                }).catch(function () { copyResult(text); });
+                return;
+            }
+            if (navigator.share) {
+                track('result_send', { game: game, method: 'share' });
+                navigator.share({ title: gameName, text: text, url: pageUrl }).catch(function () {});
+                return;
+            }
+            copyResult(text);
+        });
+
+        var rec = root.querySelector('[data-rn="rec"], .bw-rn-rec');
+        if (rec) rec.addEventListener('click', function () { track('result_rec_click', { game: game, to: rec.getAttribute('data-to') }); });
+    })();
+    </script>
+</div>
+
+</body>
+</html>
