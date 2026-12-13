@@ -251,53 +251,6 @@
   cursor: pointer;
 }
 
-/* 후보 줄 */
-.aw-cand-line {
-  margin: 0.8rem 0 0;
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-align: center;
-  opacity: 0.85;
-}
-
-.aw-cand-line .aw-link-btn {
-  margin: 0;
-  color: inherit;
-  font-weight: 800;
-}
-
-.aw-cand-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.35rem;
-  margin-top: 0.5rem;
-}
-
-.aw-cand {
-  min-height: 2.4rem;
-  padding: 0 0.8rem;
-  border: 1.5px dashed rgba(127, 127, 127, 0.6);
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.aw-cand.is-on {
-  border-style: solid;
-  border-color: rgba(245, 196, 81, 0.8);
-  background: rgba(245, 196, 81, 0.18);
-}
-
-.aw-cand.is-locked {
-  opacity: 0.6;
-  cursor: default;
-}
-
 /* 경품 줄: 이름 + 인원(− n명 +) */
 .aw-prize-row .aw-row-name {
   flex: 1;
@@ -316,6 +269,21 @@
   font-size: 0.85rem;
   font-weight: 800;
   text-align: center;
+}
+
+/* 폰 폭: 인원 버튼을 이름 아래 줄로 내려 경품 이름이 한 줄을 다 씀 */
+@media (max-width: 520px) {
+  .aw-prize-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "rank name del" ". step step";
+    row-gap: 0.25rem;
+  }
+
+  .aw-prize-row .aw-rank { grid-area: rank; }
+  .aw-prize-row .aw-row-name { grid-area: name; }
+  .aw-prize-row .aw-row-del { grid-area: del; }
+  .aw-prize-row .aw-step { grid-area: step; justify-self: start; }
 }
 
 .aw-toast {

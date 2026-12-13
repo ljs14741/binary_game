@@ -1,10 +1,10 @@
 /*
  * 준비 화면. 시상식은 랜덤이 아님: 사회자가 상마다 받을 사람(여러 명이면 공동 수상)을 고르고, 무대는 두근두근 발표만 함.
- * 참석자 글상자 → 상 목록(발표 순서대로, '+ 상 추가'·▲▼) → 맨 아래 대상 카드. 랜덤은 경품 추첨 탭만.
+ * 후보자 글상자(적은 사람 전원이 후보) → 상 목록(발표 순서대로, '+ 상 추가'·▲▼) → 맨 아래 대상 카드. 랜덤은 경품 추첨 탭만.
  * 준비 내용은 이 기기 localStorage 에 저장(전날 준비 → 당일 진행). 사용자 입력은 textContent·value 로만 넣음
  */
 
-import { el, renderWinnerPicks, renderCandidates, renderPrizeRows } from './setup-picks.js';
+import { el, renderWinnerPicks, renderPrizeRows } from './setup-picks.js';
 
 const STORE_KEY = 'bw_awards_v4';
 const MAX_PEOPLE = 30;
@@ -33,14 +33,14 @@ export class Setup {
 
     // ── 저장
     load() {
-        const base = { mode: 'award', text: '', grandName: this.grand.name, grandSub: this.grand.sub, grand: { winners: [], cands: null }, extras: [], pack: 'company', prizes: DEFAULT_PRIZES.map((p) => ({ ...p })), multi: false, tension: 'normal', candCount: 4 };
+        const base = { mode: 'award', text: '', grandName: this.grand.name, grandSub: this.grand.sub, grand: { winners: [] }, extras: [], pack: 'company', prizes: DEFAULT_PRIZES.map((p) => ({ ...p })), multi: false, tension: 'normal' };
         try {
             const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
             if (saved && typeof saved === 'object') Object.assign(base, saved);
         } catch (e) { }
         base.text = String(base.text || '').slice(0, 600);
         if (!Array.isArray(base.extras)) base.extras = [];
-        if (!base.grand || !Array.isArray(base.grand.winners)) base.grand = { winners: [], cands: null };
+        if (!base.grand || !Array.isArray(base.grand.winners)) base.grand = { winners: [] };
         base.extras.forEach((x) => { if (!Array.isArray(x.winners)) x.winners = []; });
         base.prizes = (Array.isArray(base.prizes) ? base.prizes : []).map((p) => ({ name: String(p.name || ''), count: Math.max(1, Math.min(30, p.count | 0 || 1)) }));
         if (!this.packs.some((p) => p.key === base.pack)) base.pack = this.packs[0].key;
@@ -79,9 +79,6 @@ export class Setup {
         });
         $('aw-multi').addEventListener('change', (e) => this.set({ multi: e.target.checked }));
         $('aw-tension').querySelectorAll('[data-tension]').forEach((b) => b.addEventListener('click', () => this.set({ tension: b.dataset.tension })));
-        $('aw-cand-count').querySelectorAll('[data-cands]').forEach((b) => b.addEventListener('click', () => {
-            this.set({ candCount: b.dataset.cands === 'all' ? 'all' : Number(b.dataset.cands) });
-        }));
     }
 
     set(patch) {
@@ -105,7 +102,7 @@ export class Setup {
         else this.set({});
     }
 
-    // 2부: 같은 참석자로, 대상은 빼고 '+ 상 추가' 한 줄이 열린 채로
+    // 2부: 같은 후보자로, 대상은 빼고 '+ 상 추가' 한 줄이 열린 채로
     startPart2() {
         this.part2 = true;
         this.state.mode = 'award';
@@ -115,7 +112,7 @@ export class Setup {
 
     addExtra() {
         if (this.state.extras.length >= MAX_EXTRAS) return;
-        this.state.extras.push({ id: 'x' + Date.now(), name: '', sub: '', text: '', suggested: '', winners: [], cands: null });
+        this.state.extras.push({ id: 'x' + Date.now(), name: '', sub: '', text: '', suggested: '', winners: [] });
         this.render();
     }
 
@@ -129,11 +126,11 @@ export class Setup {
         const s = this.state;
         this.undo = JSON.stringify({ text: s.text, grand: s.grand, extras: s.extras });
         s.text = '';
-        s.grand = { winners: [], cands: null };
-        s.extras.forEach((x) => { x.winners = []; x.cands = null; });
+        s.grand = { winners: [] };
+        s.extras.forEach((x) => { x.winners = []; });
         this.set({});
         const toast = this.$('aw-toast');
-        this.$('aw-toast-text').textContent = '참석자를 모두 지웠어요';
+        this.$('aw-toast-text').textContent = '후보자를 모두 지웠어요';
         toast.hidden = false;
         clearTimeout(this.toastTimer);
         this.toastTimer = setTimeout(() => { toast.hidden = true; this.undo = null; }, UNDO_MS);
@@ -153,7 +150,7 @@ export class Setup {
         const $ = this.$;
         const award = s.mode === 'award';
         this.root.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === s.mode)));
-        ['aw-steps', 'aw-extras', 'aw-award-add', 'aw-cand-wrap'].forEach((id) => { $(id).hidden = !award; });
+        ['aw-steps', 'aw-extras', 'aw-award-add', 'aw-people-hint'].forEach((id) => { $(id).hidden = !award; });
         $('aw-hero').hidden = !award || this.part2;
         $('aw-hero-part2').hidden = !award || !this.part2;
         $('aw-hero-name').textContent = s.grandName;
@@ -166,7 +163,6 @@ export class Setup {
         this.renderPeople();
         renderPrizeRows($('aw-prize-list'), s.prizes, () => { this.save(); this.render(); }, () => { this.save(); this.renderStart(this.people()); });
         $('aw-tension').querySelectorAll('[data-tension]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tension === s.tension)));
-        $('aw-cand-count').querySelectorAll('[data-cands]').forEach((b) => b.setAttribute('aria-pressed', String(String(s.candCount) === b.dataset.cands)));
         this.save();
     }
 
@@ -199,7 +195,6 @@ export class Setup {
         $('aw-sample').hidden = people.length > 0;
         const redraw = () => { this.save(); this.renderPeople(); };
         renderWinnerPicks($('aw-hero-picks'), $('aw-hero-pick-label'), people, this.state.grand, redraw);
-        renderCandidates($('aw-hero-cands'), people, this.state.grand, this.state.candCount, redraw);
         this.renderExtras(people);
         this.renderStart(people);
     }
@@ -240,10 +235,8 @@ export class Setup {
             row.append(top, label, name, el('p', 'aw-extra-or', '또는 추천에서 고르기'), this.suggestBox(x));
             const pickLabel = el('p', 'aw-pick-label');
             const picks = el('div', 'aw-picks');
-            const cands = el('div', 'aw-cands');
             renderWinnerPicks(picks, pickLabel, people, x, redraw);
-            renderCandidates(cands, people, x, this.state.candCount, redraw);
-            row.append(pickLabel, picks, cands);
+            row.append(pickLabel, picks);
             box.append(row);
         });
     }
@@ -298,7 +291,7 @@ export class Setup {
             const empty = s.prizes.findIndex((p) => !p.name.trim());
             if (empty >= 0) return { text: '경품 이름을 적어 주세요', at: $('aw-prize-list').children[empty] };
             const total = s.prizes.reduce((a, p) => a + p.count, 0);
-            if (!s.multi && total > people.length) return { text: '경품 인원이 참석자보다 많아요', at: $('aw-prize-list') };
+            if (!s.multi && total > people.length) return { text: '경품 인원이 후보자보다 많아요', at: $('aw-prize-list') };
             return null;
         }
         const items = this.awardItems(people);
@@ -309,9 +302,6 @@ export class Setup {
             const it = items[i];
             if (!it.name) return { text: '상 이름을 적어 주세요', at: rowOf(i).querySelector('.aw-row-name') };
             if (!it.winners.length) return { text: '받을 사람을 골라 주세요', at: rowOf(i).querySelector('.aw-picks') };
-            if (it.cands && new Set(it.cands.concat(it.winners)).size <= it.winners.length && people.length > it.winners.length) {
-                return { text: '후보를 받을 사람보다 1명 이상 더 골라 주세요', at: rowOf(i).querySelector('.aw-cand-chips') };
-            }
         }
         return null;
     }
@@ -334,9 +324,9 @@ export class Setup {
         const items = s.extras.map((x) => {
             const name = (x.name || '').trim();
             const fromSuggest = name && name === x.suggested;
-            return { name, sub: fromSuggest ? x.sub : '', text: fromSuggest ? x.text : customText(name), grand: false, winners: keep(x.winners), cands: x.cands ? keep(x.cands) : null };
+            return { name, sub: fromSuggest ? x.sub : '', text: fromSuggest ? x.text : customText(name), grand: false, winners: keep(x.winners) };
         });
-        if (!this.part2) items.push({ name: s.grandName, sub: s.grandSub, text: this.grand.text, grand: true, winners: keep(s.grand.winners), cands: s.grand.cands ? keep(s.grand.cands) : null });
+        if (!this.part2) items.push({ name: s.grandName, sub: s.grandSub, text: this.grand.text, grand: true, winners: keep(s.grand.winners) });
         return items;
     }
 
@@ -346,7 +336,7 @@ export class Setup {
         const people = this.people();
         const problem = this.problem(people);
         if (problem) return { error: problem.text };
-        const base = { mode: s.mode, people, tension: s.tension, candCount: s.candCount, pack: s.pack, part2: this.part2 };
+        const base = { mode: s.mode, people, tension: s.tension, pack: s.pack, part2: this.part2 };
         if (s.mode === 'award') return { ...base, items: this.awardItems(people) };
         const items = s.prizes.map((p, i) => ({ rank: i + 1, name: `${i + 1}등 ${p.name.trim()}`, sub: p.name.trim(), count: p.count, grand: i === 0 })).reverse();
         return { ...base, multi: s.multi, items };

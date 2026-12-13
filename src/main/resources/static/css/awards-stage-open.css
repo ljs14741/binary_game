@@ -132,3 +132,9 @@
   background: transparent;
   color: #fff;
 }
+
+.aw-curtain-tip {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.78rem;
+  font-weight: 600;
+}

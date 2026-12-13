@@ -1,6 +1,6 @@
 /*
  * 시상 계획: 시작할 때 후보·연출 시간표를 전부 정함. 무대는 이 계획대로 연출만 함.
- * 시상식: 받을 사람(1명 또는 공동 수상 여러 명)은 사회자가 정함. 후보 = 받을 사람 + 랜덤(또는 직접 고른) 다른 참석자.
+ * 시상식: 받을 사람(1명 또는 공동 수상 여러 명)은 사회자가 정함. 후보 = 이름을 적은 사람 전원.
  * 경품 추첨: 등수마다 인원 수만큼 남은 사람 중 랜덤
  */
 
@@ -20,15 +20,8 @@ const MIN_STRETCH_OUT = 4;   // 떨어질 사람이 이보다 적으면 늘이�
 const HOP_FIRST = 0.12;
 const HOP_LAST = 0.78;
 
-// 자동 후보 수: 기본 4명, 공동 수상이면 받을 사람 + 2, 참석자가 적으면 전원
-export function candidateCount(people, winners, setting) {
-    if (setting === 'all') return people;
-    const need = winners + (winners > 1 ? 2 : 1);
-    return Math.min(people, Math.max(Number(setting) || 4, need));
-}
-
-// cfg: { mode, people, tension, candCount, multi, items }
-//   시상식 item: { name, sub, text, grand, winners: [이름], cands: [이름] | null }
+// cfg: { mode, people, tension, multi, items }
+//   시상식 item: { name, sub, text, grand, winners: [이름] }
 //   경품 item:   { name, sub, rank, count, grand }
 export function buildPlan(cfg, rand = Math.random) {
     const people = cfg.people.slice();
@@ -36,22 +29,10 @@ export function buildPlan(cfg, rand = Math.random) {
     const rounds = cfg.mode === 'award'
         ? cfg.items.map((item, i) => {
             const winners = item.winners.filter((w) => people.includes(w));
-            const candidates = pickCandidates(people, winners, item.cands, cfg.candCount, rand);
-            return makeRound(i, item, !!item.grand, winners, candidates, cfg.tension, solo, true, rand);
+            return makeRound(i, item, !!item.grand, winners, people, cfg.tension, solo, true, rand);
         })
         : prizeRounds(cfg, people, solo, rand);
     return { mode: cfg.mode, rounds };
-}
-
-// 후보: 직접 고른 게 있으면 그것(+받을 사람), 없으면 받을 사람 + 랜덤. 소개 순서는 섞음
-function pickCandidates(people, winners, custom, setting, rand) {
-    if (Array.isArray(custom) && custom.length) {
-        const set = new Set(winners.concat(custom.filter((p) => people.includes(p))));
-        return shuffle([...set], rand);
-    }
-    const k = candidateCount(people.length, winners.length, setting);
-    const others = shuffle(people.filter((p) => !winners.includes(p)), rand).slice(0, Math.max(0, k - winners.length));
-    return shuffle(winners.concat(others), rand);
 }
 
 // 낮은 등수부터. 뽑힌 사람은 다음 등수에서 빠짐(옵션으로 끌 수 있음)

@@ -1,9 +1,7 @@
 /*
- * 준비 화면 부품: 받을 사람 칩(여러 명 = 공동 수상), 후보 줄(자동 N명 · 직접 고르기), 경품 줄(이름·인원 수).
+ * 준비 화면 부품: 받을 사람 칩(여러 명 = 공동 수상), 경품 줄(이름·인원 수).
  * 그리기만 하고 상태는 넘겨받은 객체를 고친 뒤 onChange 로 알림
  */
-
-import { candidateCount } from './plan.js';
 
 const MAX_PRIZE = 25;
 const MAX_PRIZE_COUNT = 30;
@@ -24,7 +22,7 @@ export function renderWinnerPicks(box, label, people, item, onChange) {
     label.classList.toggle('is-done', winners.length > 0);
     if (!people.length) {
         label.textContent = '받을 사람';
-        box.append(el('span', 'aw-pick-empty', '참석자를 먼저 적어 주세요'));
+        box.append(el('span', 'aw-pick-empty', '후보자 이름을 먼저 적어 주세요'));
         return;
     }
     if (!winners.length) {
@@ -40,52 +38,10 @@ export function renderWinnerPicks(box, label, people, item, onChange) {
         b.setAttribute('aria-pressed', String(on));
         b.addEventListener('click', () => {
             item.winners = on ? winners.filter((w) => w !== name) : winners.concat(name);
-            // 받을 사람을 바꾸면 직접 고른 후보에도 자동 포함
-            if (!on && Array.isArray(item.cands) && !item.cands.includes(name)) item.cands.push(name);
             onChange();
         });
         box.append(b);
     }
-}
-
-// 후보 줄: 기본은 "후보: 자동 4명 · 직접 고르기". 직접 고르면 후보 칩(받을 사람은 고정)
-export function renderCandidates(wrap, people, item, setting, onChange) {
-    wrap.replaceChildren();
-    const winners = item.winners.filter((w) => people.includes(w));
-    if (people.length < 2 || !winners.length) return;
-    const line = el('p', 'aw-cand-line');
-    const custom = Array.isArray(item.cands);
-    if (!custom) {
-        line.append(`후보: 자동 ${candidateCount(people.length, winners.length, setting)}명 · `);
-        const pick = el('button', 'aw-link-btn', '직접 고르기');
-        pick.type = 'button';
-        pick.addEventListener('click', () => { item.cands = winners.slice(); onChange(); });
-        line.append(pick);
-        wrap.append(line);
-        return;
-    }
-    const cands = new Set(item.cands.filter((p) => people.includes(p)).concat(winners));
-    line.append(`후보: 직접 고름 ${cands.size}명 · `);
-    const auto = el('button', 'aw-link-btn', '자동으로');
-    auto.type = 'button';
-    auto.addEventListener('click', () => { item.cands = null; onChange(); });
-    line.append(auto);
-    const chips = el('div', 'aw-cand-chips');
-    for (const name of people) {
-        const locked = winners.includes(name);
-        const on = cands.has(name);
-        const b = el('button', 'aw-cand' + (on ? ' is-on' : '') + (locked ? ' is-locked' : ''), name);
-        b.type = 'button';
-        b.setAttribute('aria-pressed', String(on));
-        if (locked) b.title = '받을 사람은 늘 후보예요';
-        b.addEventListener('click', () => {
-            if (locked) return;
-            item.cands = on ? [...cands].filter((p) => p !== name) : [...cands, name];
-            onChange();
-        });
-        chips.append(b);
-    }
-    wrap.append(line, chips);
 }
 
 // 경품 줄: 등수 · 이름 · 인원(− n명 +) · 지우기

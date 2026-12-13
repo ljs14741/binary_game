@@ -42,6 +42,8 @@ export class Stage {
         });
         e.certBtn.addEventListener('click', () => this.hooks.onCert(this.round));
         e.mini.addEventListener('click', () => this.hooks.onCert(this.round));
+        // 무대는 overflow:hidden 이지만 포커스·scrollIntoView 로 속이 밀릴 수 있어 늘 제자리로
+        e.stage.addEventListener('scroll', () => { e.stage.scrollTop = 0; e.stage.scrollLeft = 0; });
         let lastTap = 0;
         e.stage.addEventListener('pointerdown', (ev) => {
             if (ev.target.closest('button')) return;

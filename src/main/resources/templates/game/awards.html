@@ -76,8 +76,9 @@
         <p class="aw-steps" id="aw-steps">① 이름 적기 → ② 받을 사람 고르기 → ③ 두근두근 발표와 상장</p>
 
         <div class="aw-field">
-            <div class="aw-label"><label for="aw-people">참석자</label><span class="aw-people-meta"><small id="aw-people-count">0명</small><button type="button" class="aw-clear" id="aw-clear" hidden>모두 지우기</button></span></div>
+            <div class="aw-label"><label for="aw-people">후보자</label><span class="aw-people-meta"><small id="aw-people-count">0명</small><button type="button" class="aw-clear" id="aw-clear" hidden>모두 지우기</button></span></div>
             <textarea class="aw-input aw-people" id="aw-people" rows="2" maxlength="600" placeholder="민수 지영 현우 서연 — 띄어쓰기·쉼표·줄바꿈으로 구분" autocomplete="off"></textarea>
+            <p class="aw-note" id="aw-people-hint">이름을 적은 사람이 모두 후보예요</p>
             <div class="aw-chips" id="aw-chips" aria-live="polite"></div>
             <p class="aw-note" id="aw-people-note"></p>
             <button type="button" class="aw-link-btn" id="aw-sample">예시로 채워 보기</button>
@@ -101,7 +102,6 @@
             </div>
             <p class="aw-pick-label" id="aw-hero-pick-label"></p>
             <div class="aw-picks" id="aw-hero-picks" role="group" aria-label="대상 받을 사람"></div>
-            <div class="aw-cands" id="aw-hero-cands"></div>
         </div>
         <p class="aw-note" id="aw-hero-part2" hidden>대상은 1부에서 발표했어요 · <button type="button" class="aw-link-btn" id="aw-hero-include">대상도 다시 포함</button></p>
 
@@ -118,7 +118,7 @@
         <button type="button" class="aw-start" id="aw-start">🎤 시상식 시작</button>
 
         <details class="aw-options">
-            <summary>⚙️ 더 꾸미기</summary>
+            <summary>⚙️ 옵션</summary>
             <div class="aw-options-body">
                 <div>
                     <div class="aw-sublabel">긴장감</div>
@@ -126,15 +126,6 @@
                         <button type="button" data-tension="short" aria-pressed="false">짧게</button>
                         <button type="button" data-tension="normal" aria-pressed="true">보통</button>
                         <button type="button" data-tension="long" aria-pressed="false">길게</button>
-                    </div>
-                </div>
-                <div id="aw-cand-wrap">
-                    <div class="aw-sublabel">후보 수 <small>상마다 소개할 후보</small></div>
-                    <div class="aw-tabs is-small" id="aw-cand-count" role="group" aria-label="후보 수">
-                        <button type="button" data-cands="3" aria-pressed="false">3명</button>
-                        <button type="button" data-cands="4" aria-pressed="true">4명</button>
-                        <button type="button" data-cands="5" aria-pressed="false">5명</button>
-                        <button type="button" data-cands="all" aria-pressed="false">전원</button>
                     </div>
                 </div>
                 <label class="aw-switch" id="aw-multi-wrap"><span>당첨된 사람도 다음 추첨에 또 나오기</span><input type="checkbox" id="aw-multi"></label>
@@ -234,10 +225,11 @@
             <p class="aw-curtain-sub" id="aw-curtain-sub">이제 화면을 모두에게 보여 주세요 (TV 연결·전체화면)</p>
             <button type="button" class="aw-btn" id="aw-curtain-full">📺 전체화면으로</button>
             <button type="button" class="aw-drum" id="aw-curtain-go">막 올리기 ▶</button>
+            <small class="aw-curtain-tip">진행 중 화면을 두 번 탭하면 바로 발표로 넘어가요</small>
         </div>
     </div>
     <div class="aw-topbar">
-        <div class="aw-progress"><span id="aw-progress"></span><small>화면 두 번 탭 = 바로 발표</small></div>
+        <div class="aw-progress"><span id="aw-progress"></span></div>
         <button type="button" class="aw-icon-btn" id="aw-sound" aria-label="소리 끄기">🔊</button>
         <button type="button" class="aw-icon-btn" id="aw-full" aria-label="전체화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <button type="button" class="aw-icon-btn" id="aw-close" aria-label="무대 나가기">✕</button>

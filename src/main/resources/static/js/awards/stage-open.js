@@ -5,9 +5,10 @@
 
 const CURTAIN_OPEN_MS = 1400;
 const ORDINALS = ['첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+const INTRO_LEAD_MS = 800;
 const INTRO_GAP_MS = 900;
 const INTRO_TOTAL_MS = 7000;   // 후보가 많아도 소개는 이 안에
-const INTRO_HOST_MAX = 10;   // 이보다 많으면 한 명씩 이름을 부르지 않음
+const INTRO_ONE_BY_ONE = 8;   // 이하면 한 장씩 0.9초, 넘으면 간격을 줄이고 이름은 부르지 않음
 
 export const stageOpen = {
     // 막: 사회자가 준비하던 화면을 가리고, 모두에게 보여 줄 준비가 되면 막을 올림
@@ -64,16 +65,16 @@ export const stageOpen = {
         const cards = r.candidates.map((n) => this.cards.get(n));
         cards.forEach((c) => c.classList.add('is-intro'));
         this.host('후보를 소개합니다!');
-        await this.wait(800);
+        await this.wait(INTRO_LEAD_MS);
         const n = cards.length;
-        const gap = Math.min(INTRO_GAP_MS, INTRO_TOTAL_MS / n);
+        const gap = n <= INTRO_ONE_BY_ONE ? INTRO_GAP_MS : (INTRO_TOTAL_MS - INTRO_LEAD_MS) / n;
         for (let i = 0; i < n; i++) {
             if (this.aborted) return;
             cards[i].classList.add('is-shown');
             this.audio.thud();
-            if (n <= INTRO_HOST_MAX) this.host(`${ORDINALS[i]} 번째 후보, ${r.candidates[i]}!`);
+            if (n <= INTRO_ONE_BY_ONE) this.host(`${ORDINALS[i]} 번째 후보, ${r.candidates[i]}!`);
             else if (i === 0) this.host(`후보 ${n}명을 소개합니다!`);
-            await this.wait(gap);
+            if (i < n - 1 || n <= INTRO_ONE_BY_ONE) await this.wait(gap);
         }
         this.host(`후보는 이렇게 ${n}명! 두구두구 눌러 주세요`);
         e.introGo.hidden = false;
