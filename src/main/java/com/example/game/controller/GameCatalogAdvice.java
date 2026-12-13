@@ -1,8 +1,7 @@
-package com.example.game.common;
+package com.example.game.controller;
 
-import com.example.game.controller.ForgewallController;
-import com.example.game.controller.GameController;
-import com.example.game.controller.MainController;
+import com.example.game.config.LocalePrefixFilter;
+import com.example.game.service.GameCatalog;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;

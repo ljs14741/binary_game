@@ -1,4 +1,4 @@
-package com.example.game.common;
+package com.example.game.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;

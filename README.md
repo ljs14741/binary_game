@@ -14,13 +14,13 @@ master 에 push → Jenkins `binaryworld-game` 잡이 `./gradlew clean build -x 
 ## 폴더 지도
 | 기능 | 주소 | 코드 |
 |---|---|---|
-| 게임 목록 (첫 화면) | `/` | `controller/MainController` · `templates/main.html` · `css/portal.css` · 목록 데이터 `common/GameCatalog` |
+| 게임 목록 (첫 화면) | `/` | `controller/MainController` · `templates/main.html` · `css/portal.css` · 목록 데이터 `service/GameCatalog` |
 | 게임 화면 하나 | `/{게임}` (예: `/roulette`) | `controller/GameController` · `templates/game/{게임}.html` · `css/{게임}.css` · `js/{게임}.js` |
 | 큰 게임 (여러 파일) | `/rhythm` `/penguin` `/smash` | `js/{게임}/` (core·scenes·art·meta), Phaser 를 ES 모듈로 쓰려고 `phaser-shim.js` |
-| 스매시 (실제 지도 부수기) | `/smash`, `/api/smash/...` | `controller/SmashController` · `service/smash/` (JdbcTemplate) · SQL `resources/db/*.sql` · `js/smash/` |
+| 스매시 (실제 지도 부수기) | `/smash`, `/api/smash/...` | `controller/SmashController` · `service/smash/` (집계 SQL 이라 JPA 대신 JdbcTemplate) · SQL `resources/db/*.sql` · `js/smash/` |
 | 모루디펜스 | `/forgewall` | `controller/ForgewallController` (게임 본체는 이 저장소에 없음, 아래 '알아 둘 것') |
 | 점수·랭킹 | `POST /api/scores`, `/api/scores/leaderboards` | `GameController` · `service/GameService` · `entity/GameScore` |
-| 영어·일본어 주소 | `/en/{게임}` `/ja/{게임}` | `common/LocalePrefixFilter`·`PathLocaleResolver` · 문구 `resources/i18n/messages*.properties` |
+| 영어·일본어 주소 | `/en/{게임}` `/ja/{게임}` | `config/LocalePrefixFilter`·`PathLocaleResolver` · 문구 `resources/i18n/messages*.properties` |
 | 공용 조각 (공유 버튼·다른 게임·언어) | - | `templates/fragments/share.html`·`other-games.html`·`i18n.html` |
 | sitemap | `/sitemap.xml` | `controller/SitemapController` |
 | 방명록 API | `/api/guestbook` | `GuestbookController` · `GuestbookService`·`GuestbookPassword` (공용 복사본) |
@@ -28,7 +28,7 @@ master 에 push → Jenkins `binaryworld-game` 잡이 `./gradlew clean build -x 
 | 소개·문의·개인정보 | `/about` 등 | binaryworld.kr 로 301 |
 
 ## 알아 둘 것
-- 새 게임을 목록에 올리려면 `common/GameCatalog` 에 한 줄, `GameController` 에 주소 한 줄, 템플릿·CSS·JS 를 추가함
+- 새 게임을 목록에 올리려면 `service/GameCatalog` 에 한 줄, `GameController` 에 주소 한 줄, 템플릿·CSS·JS 를 추가함
 - Phaser 가 두 버전 있음: `js/phaser.min.js`(3.80, 예전 게임 dodge·kimchi·mugunghwa·pinball·horserace) 와 `js/phaser-3.90.min.js`(rhythm·penguin). 올리려면 예전 게임 동작을 다시 확인해야 함
 - 모루디펜스 게임 빌드는 그림 라이선스 때문에 공개 저장소에 안 올림. 서버 `/srv/forgewall` 에 두고 Caddy 가 `/forgewall-play/` 로 서빙, 이 사이트는 iframe 으로 부름
 - 방명록·방문자 클래스는 binaryworld·game·vote·food·quiz·face 6곳에 같은 내용으로 복사돼 있음. **고칠 때 6곳을 같이 고침** (같은 `Guestbook` 테이블을 씀)

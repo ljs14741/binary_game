@@ -1,4 +1,4 @@
-package com.example.game.common;
+package com.example.game.config;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

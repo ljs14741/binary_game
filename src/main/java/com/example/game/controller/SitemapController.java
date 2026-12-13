@@ -1,7 +1,7 @@
 package com.example.game.controller;
 
-import com.example.game.common.GameCatalog;
-import com.example.game.common.LocalePrefixFilter;
+import com.example.game.service.GameCatalog;
+import com.example.game.config.LocalePrefixFilter;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 

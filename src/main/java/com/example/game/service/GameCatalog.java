@@ -1,4 +1,4 @@
-package com.example.game.common;
+package com.example.game.service;
 
 import java.util.ArrayList;
 import java.util.Collections;

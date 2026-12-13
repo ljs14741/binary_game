@@ -21,6 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 같은 사람(IP 해시)은 하루 기록 수를 제한한다. 한 사람만 부숴도 랭킹에 보인다 (2026-10 결정: 초반엔 랭킹이 비어 보이는 게 더 손해).
  * 그 대신 사람 이름·욕 같은 장난 이름은 금칙어로 거르고, 남은 것은 hidden 으로 숨긴다.
  */
+// 엔티티 없이 집계 SQL 이라 JPA 대신 JdbcTemplate 씀 (표 정의는 resources/db/*.sql)
 @Service
 @RequiredArgsConstructor
 public class SmashRankService {

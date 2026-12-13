@@ -19,6 +19,7 @@ import java.util.Map;
  * <p>2026-11 에 처음 만들며, 판별 기록이 없어 그때까지의 누적을 11월 기록으로 넣었다.
  * 이름·동네·숨김·상사 모습은 누적 표에서 가져온다.
  */
+// 엔티티 없이 집계 SQL 이라 JPA 대신 JdbcTemplate 씀 (표 정의는 resources/db/*.sql)
 @Slf4j
 @Service
 @RequiredArgsConstructor

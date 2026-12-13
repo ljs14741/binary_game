@@ -20,6 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 손대지 않은 기본 상사("사장님")는 모두 같은 이름이라 늘 1위가 되니 뺌.
  * 날린 횟수는 화면이 세서 보내는 값이라 한 판·초당 상한을 걺 (상사는 맞고 0.3초 동안 다시 안 맞음).
  */
+// 엔티티 없이 집계 SQL 이라 JPA 대신 JdbcTemplate 씀 (표 정의는 resources/db/*.sql)
 @Service
 @RequiredArgsConstructor
 public class SmashBossService {

@@ -1,5 +1,6 @@
-package com.example.game.common;
+package com.example.game.config;
 
+import com.example.game.service.GameCatalog;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
