@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>송년회 게임·회식 게임 – 이름 넣으면 두근두근 시상식·경품 추첨 (상장 자동, 무료)</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="description" content="참석자 이름만 넣으면 후보가 하나씩 떨어지는 TV 시상식처럼. 송년회 상 이름 39개·상장 문구·경품 추첨 프로그램까지, 설치 없이 무료">
+    <meta name="keywords" content="송년회 게임, 회식 게임, 경품 추첨 프로그램, 송년회 경품 추첨, 송년회 시상식, 송년회 상 이름, 상장 문구, 상장 만들기, 연말 시상식, 랜덤 추첨, Binary World">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="Binary World">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="송년회 게임 – 이름 넣으면 두근두근 시상식·경품 추첨">
+    <meta property="og:description" content="후보가 하나씩 떨어지고 마지막 두 명 대결 끝에 수상자 발표! 끝나면 모두에게 이름 박힌 상장 이미지.">
+    <meta property="og:image" content="https://game.binaryworld.kr/img/awards.png">
+    <meta property="og:url" th:content="${canonicalUrl}" content="https://game.binaryworld.kr/awards">
+    <meta property="og:locale" content="ko_KR">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="송년회 게임 – 이름 넣으면 두근두근 시상식·경품 추첨">
+    <meta name="twitter:description" content="후보가 하나씩 떨어지고 마지막 두 명 대결 끝에 수상자 발표! 끝나면 모두에게 이름 박힌 상장 이미지.">
+    <meta name="twitter:image" content="https://game.binaryworld.kr/img/awards.png">
+
+    <link rel="icon" href="/img/favicon/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-icon-180x180.png">
+    <link rel="manifest" href="/img/favicon/manifest.json">
+    <meta name="theme-color" content="#0b0d10">
+    <th:block th:replace="~{fragments/i18n :: hreflang}"/>
+    <script type="application/ld+json" th:inline="javascript">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "송년회 게임 올해의 상",
+      "alternateName": ["송년회 시상식", "회식 게임", "경품 추첨 프로그램", "상장 만들기"],
+      "url": [[${canonicalUrl}]],
+      "description": "참석자 이름만 넣으면 후보가 하나씩 떨어지는 TV 시상식처럼 수상자를 발표하는 송년회 게임. 상장 이미지와 경품 추첨까지 무료.",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+    }
+    </script>
+    <th:block th:replace="~{game/awards-guide :: faqLd}"/>
+
+    <th:block th:replace="~{fragments/head :: commonCss}"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Myeongjo:wght@400;700;800&display=swap">
+    <link rel="stylesheet" href="https://binaryworld.kr/common/guestbook.css">
+    <link id="theme-style" rel="stylesheet" th:href="@{/css/main-dark.css}">
+    <script th:src="@{/js/theme.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/awards.css}">
+    <link rel="stylesheet" th:href="@{/css/awards-stage.css}">
+
+    <th:block th:replace="~{fragments/head :: adsense}"/>
+    <th:block th:replace="~{fragments/head :: ga}"/>
+</head>
+<body class="bw-game-body">
+<header id="global-header" aria-label="Binary World 공통 메뉴"></header>
+
+<div class="aw-shell">
+    <div class="nav-back">
+        <a href="/" class="back-btn">← 게임 목록</a>
+    </div>
+
+    <h1 class="game-title">송년회 게임·회식 게임 두근두근 시상식</h1>
+    <p class="game-desc">참석자 이름만 넣으면 TV 시상식처럼 후보가 하나씩 떨어지는 <strong>송년회 게임</strong>입니다. 회식 게임으로 상을 나눠 주고, <strong>경품 추첨 프로그램</strong>으로도 쓰세요. 끝나면 수상자마다 이름 박힌 상장 이미지가 나옵니다.</p>
+
+    <section class="aw-setup" id="aw-setup" aria-label="시상식 준비">
+        <div class="aw-tabs" role="group" aria-label="무엇을 할까요">
+            <button type="button" data-mode="award" aria-pressed="true">🏆 시상식</button>
+            <button type="button" data-mode="prize" aria-pressed="false">🎁 경품 추첨</button>
+        </div>
+
+        <div class="aw-field">
+            <label for="aw-team">모임 이름 <small>상장에 "2026 ○○ 송년회"로</small></label>
+            <input class="aw-input" id="aw-team" type="text" maxlength="12" placeholder="우리 팀" autocomplete="off">
+        </div>
+
+        <div class="aw-field">
+            <label for="aw-name-input">참석자 <small id="aw-people-count">0명 · 2~30명</small></label>
+            <div class="aw-name-row">
+                <input class="aw-input" id="aw-name-input" type="text" maxlength="200" placeholder="이름 쓰고 엔터 (쉼표로 여러 명)" autocomplete="off" enterkeyhint="enter">
+                <button type="button" class="aw-btn-sm" id="aw-name-add">추가</button>
+            </div>
+            <div class="aw-chips" id="aw-chips" aria-live="polite"></div>
+            <button type="button" class="aw-link-btn" id="aw-sample">예시 이름으로 채워 보기</button>
+        </div>
+
+        <div class="aw-field" id="aw-award-block">
+            <div class="aw-label">상 고르기 <small id="aw-award-count"></small></div>
+            <div class="aw-tabs is-small" id="aw-packs" role="group" aria-label="상 묶음">
+                <button type="button" th:each="p : ${packs}" th:attr="data-pack=${p.key}" th:text="${p.label}" aria-pressed="false">회사</button>
+            </div>
+            <div class="aw-list" id="aw-award-list"></div>
+            <button type="button" class="aw-link-btn" id="aw-award-add">+ 직접 만들기</button>
+        </div>
+
+        <div class="aw-field" id="aw-prize-block" hidden>
+            <div class="aw-label">경품 <small>아래 등수부터 뽑고 1등이 마지막</small></div>
+            <div class="aw-list" id="aw-prize-list"></div>
+            <button type="button" class="aw-link-btn" id="aw-prize-add">+ 경품 추가</button>
+        </div>
+
+        <details class="aw-options">
+            <summary>옵션 (긴장감·몰래 정하기)</summary>
+            <div class="aw-options-body">
+                <label class="aw-switch"><span id="aw-multi-label">한 사람이 상 여러 개 받기</span><input type="checkbox" id="aw-multi"></label>
+                <div>
+                    <div class="aw-label" style="margin-bottom:.4rem;font-size:.9rem;font-weight:700">긴장감</div>
+                    <div class="aw-tabs is-small" id="aw-tension" role="group" aria-label="긴장감">
+                        <button type="button" data-tension="short" aria-pressed="false">짧게</button>
+                        <button type="button" data-tension="normal" aria-pressed="true">보통</button>
+                        <button type="button" data-tension="long" aria-pressed="false">길게</button>
+                    </div>
+                </div>
+                <div id="aw-rig-wrap">
+                    <div style="font-size:.9rem;font-weight:700">몰래 정하기 <small style="color:var(--bw-muted);font-weight:600">화면 연출은 똑같아요</small></div>
+                    <div class="aw-list" id="aw-rig-list" style="max-height:14rem"></div>
+                </div>
+            </div>
+        </details>
+
+        <p class="aw-msg" id="aw-setup-msg" role="alert"></p>
+        <button type="button" class="aw-start" id="aw-start">🎤 시상식 시작</button>
+    </section>
+
+    <section class="aw-result" id="aw-result" hidden aria-label="시상 결과">
+        <h2 id="aw-result-title">시상 결과</h2>
+        <div class="aw-board">
+            <p class="aw-board-title" id="aw-board-title"></p>
+            <ol id="aw-board-list"></ol>
+        </div>
+        <div class="aw-actions">
+            <button type="button" class="aw-btn is-kakao" id="aw-send">💬 단톡방에 결과 보내기</button>
+            <button type="button" class="aw-btn" id="aw-board-save">🖼 결과 이미지 저장</button>
+        </div>
+        <div id="aw-cert-block">
+            <h2>개인 상장</h2>
+            <div class="aw-actions" style="margin:.6rem 0">
+                <button type="button" class="aw-btn is-gold" id="aw-cert-all">상장 모두 저장</button>
+            </div>
+            <div class="aw-certs" id="aw-certs"></div>
+        </div>
+        <div class="aw-actions">
+            <button type="button" class="aw-btn" id="aw-again">🔁 같은 설정으로 다시 뽑기</button>
+            <button type="button" class="aw-btn" id="aw-reset">처음부터</button>
+        </div>
+        <div class="aw-more">
+            <a href="/wasabi">🍣 벌칙은 와사비 룰렛으로 →</a>
+            <a href="/horserace">🏇 2차 계산은 경마로 →</a>
+        </div>
+    </section>
+
+    <div th:replace="~{fragments/share :: shareBar}"></div>
+
+    <div th:replace="~{game/awards-guide :: guide}"></div>
+</div>
+
+<div th:replace="~{fragments/other-games :: otherGames}"></div>
+
+<div id="bw-guestbook" aria-label="방명록"></div>
+<footer id="global-footer" aria-label="Binary World 푸터"></footer>
+
+<!--/* 무대: 화면 전체를 덮는 층. 광고·헤더가 끼지 않게 페이지 흐름 밖에 둠 */-->
+<div class="aw-stage" id="aw-stage" hidden role="dialog" aria-modal="true" aria-label="시상식 무대">
+    <div class="aw-zoom" id="aw-zoom">
+        <div class="aw-shake" id="aw-shake">
+            <div class="aw-backdrop"></div>
+            <div class="aw-cone is-left"></div>
+            <div class="aw-cone is-right"></div>
+            <div class="aw-vignette"></div>
+            <div class="aw-beam" id="aw-beam"></div>
+            <div class="aw-pool" id="aw-pool"></div>
+            <div class="aw-strip" id="aw-strip"><b id="aw-strip-name"></b><span id="aw-strip-sub"></span></div>
+            <div class="aw-envelope" id="aw-envelope" hidden>
+                <div class="aw-seal">★</div>
+                <p class="aw-env-kicker" id="aw-env-kicker">다음 상은</p>
+                <p class="aw-env-name" id="aw-env-name"></p>
+                <p class="aw-env-sub" id="aw-env-sub"></p>
+                <button type="button" class="aw-drum" id="aw-drum">🥁 두구두구 ▶</button>
+            </div>
+            <div class="aw-grid" id="aw-grid"></div>
+            <div class="aw-final" id="aw-final"></div>
+            <div class="aw-twist" id="aw-twist" hidden>…가 아니라!</div>
+            <div class="aw-tear" id="aw-tear" hidden><i></i><i></i></div>
+            <div class="aw-reveal" id="aw-reveal" hidden>
+                <div class="aw-reveal-text">
+                    <div class="aw-reveal-kicker" id="aw-reveal-kicker"></div>
+                    <p class="aw-reveal-name" id="aw-reveal-name"></p>
+                    <p class="aw-reveal-sub" id="aw-reveal-sub">축하합니다! 🎉</p>
+                </div>
+                <div class="aw-mini" id="aw-mini"></div>
+                <div class="aw-reveal-btns">
+                    <button type="button" class="is-main" id="aw-next">다음 상 ▶</button>
+                    <button type="button" id="aw-cert-view">상장 보기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <canvas class="aw-confetti" id="aw-confetti"></canvas>
+    <div class="aw-flash" id="aw-flash"></div>
+    <div class="aw-topbar">
+        <div class="aw-progress"><span id="aw-progress"></span><small>화면 두 번 탭 = 바로 발표</small></div>
+        <button type="button" class="aw-icon-btn" id="aw-sound" aria-label="소리 끄기">🔊</button>
+        <button type="button" class="aw-icon-btn" id="aw-full" aria-label="전체화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button type="button" class="aw-icon-btn" id="aw-close" aria-label="무대 나가기">✕</button>
+    </div>
+    <p class="aw-host" id="aw-host"></p>
+</div>
+
+<div class="aw-modal" id="aw-modal" hidden role="dialog" aria-modal="true" aria-label="상장 크게 보기">
+    <div id="aw-modal-canvas"></div>
+    <div class="aw-modal-btns">
+        <button type="button" class="aw-btn is-gold" id="aw-modal-save">상장 저장</button>
+        <button type="button" class="aw-btn" id="aw-modal-close">닫기</button>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    // 기본 상 목록 (service/AwardPack). 아래 상 이름 아이디어 글과 같은 출처
+    window.AW_PACKS = [[${packs}]];
+    /*]]>*/
+</script>
+<script type="module" th:src="@{/js/awards/main.js}"></script>
+
+<script src="https://binaryworld.kr/common/header.js" defer></script>
+<script src="https://binaryworld.kr/common/footer.js" defer></script>
+<script src="https://binaryworld.kr/common/guestbook.js" defer></script>
+</body>
+</html>

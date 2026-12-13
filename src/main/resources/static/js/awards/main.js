@@ -1,0 +1,115 @@
+/*
+ * 송년회 시상식 시작점: 준비 → 무대(상마다) → 결과 를 잇고 GA 이벤트를 보냄.
+ * GA: awards_start{pack, people, awards, mode} · awards_reveal{i} · awards_complete · awards_cert_save{method} · awards_send{method}
+ */
+
+import { Setup } from './setup.js';
+import { buildPlan } from './plan.js';
+import { StageAudio } from './audio.js';
+import { Stage } from './stage.js';
+import { Result, saveCanvases } from './result.js';
+import { ensureFonts, makeCert } from './cert.js';
+
+const FONT_WAIT_MS = 2500;
+const $ = (id) => document.getElementById(id);
+
+const track = (name, params = {}) => {
+    if (typeof window.gtag === 'function') window.gtag('event', name, params);
+};
+
+const audio = new StageAudio();
+const setup = new Setup($('aw-setup'), window.AW_PACKS || [], showMsg);
+const stage = new Stage(audio, {
+    onClose: backToSetup,
+    onCert: (r) => openCert(r.index),
+    onReveal: (r) => track('awards_reveal', { i: r.index + 1 })
+});
+const result = new Result(track, (i) => openCert(i));
+let lastConfig = null;
+let certs = null;
+let msgTimer = 0;
+
+function showMsg(text) {
+    const el = $('aw-setup-msg');
+    el.textContent = text;
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(() => { el.textContent = ''; }, 3500);
+}
+
+$('aw-start').addEventListener('click', () => {
+    const cfg = setup.config();
+    if (cfg.error) {
+        showMsg(cfg.error);
+        return;
+    }
+    audio.unlock();
+    lastConfig = cfg;
+    run(cfg);
+});
+
+$('aw-again').addEventListener('click', () => {
+    if (!lastConfig) return;
+    audio.unlock();
+    run(lastConfig);
+});
+
+$('aw-reset').addEventListener('click', backToSetup);
+
+async function run(cfg) {
+    const plan = buildPlan(cfg);
+    track('awards_start', { pack: cfg.mode === 'award' ? cfg.pack : 'prize', people: cfg.people.length, awards: cfg.items.length, mode: cfg.mode });
+    certs = cfg.mode === 'award' ? plan.rounds.map((r) => certOf(r, plan.team)) : null;
+    stage.open();
+    const allText = cfg.items.map((i) => i.name + i.sub + (i.text || '')).join('') + cfg.people.join('') + cfg.team;
+    await Promise.race([ensureFonts(allText), new Promise((r) => setTimeout(r, FONT_WAIT_MS))]);
+    for (const r of plan.rounds) {
+        const mini = certs ? makeCert(certs[r.index], 0.4) : null;
+        const res = await stage.playRound(r, plan.rounds.length, mini);
+        if (res === 'abort') return;
+    }
+    stage.close();
+    track('awards_complete', { mode: cfg.mode, awards: plan.rounds.length });
+    $('aw-setup').hidden = true;
+    $('aw-result').hidden = false;
+    result.show(plan, certs);
+    $('aw-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function certOf(r, team) {
+    const d = new Date();
+    return {
+        no: `2026-${String(r.index + 1).padStart(2, '0')}`,
+        award: r.item.name,
+        sub: r.item.sub,
+        text: r.item.text,
+        name: r.winner,
+        team,
+        date: `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`,
+        grand: r.grand
+    };
+}
+
+function backToSetup() {
+    $('aw-result').hidden = true;
+    $('aw-setup').hidden = false;
+    $('aw-setup').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// 상장 크게 보기. 전체화면 중이면 무대 안에 띄워야 보임
+function openCert(i) {
+    if (!certs || !certs[i]) return;
+    const modal = $('aw-modal');
+    const host = $('aw-stage').hidden ? document.body : $('aw-stage');
+    if (modal.parentElement !== host) host.append(modal);
+    const box = $('aw-modal-canvas');
+    box.replaceChildren(makeCert(certs[i], 1));
+    modal.hidden = false;
+    $('aw-modal-save').onclick = async () => {
+        const c = certs[i];
+        const method = await saveCanvases([{ canvas: box.firstChild, name: `상장_${c.award}_${c.name}.png`.replace(/[\\/:*?"<>|\s]+/g, '_') }], `${c.name} ${c.award} 상장`);
+        track('awards_cert_save', { method });
+    };
+}
+
+$('aw-modal-close').addEventListener('click', () => { $('aw-modal').hidden = true; });
+$('aw-modal').addEventListener('click', (e) => { if (e.target.id === 'aw-modal') $('aw-modal').hidden = true; });

@@ -18,6 +18,7 @@ master 에 push → Jenkins `binaryworld-game` 잡이 `./gradlew clean build -x 
 | 게임 화면 하나 | `/{게임}` (예: `/roulette`) | `controller/GameController` · `templates/game/{게임}.html` · `css/{게임}.css` · `js/{게임}.js` |
 | 큰 게임 (여러 파일) | `/rhythm` `/penguin` `/smash` | `js/{게임}/` (core·scenes·art·meta), Phaser 를 ES 모듈로 쓰려고 `phaser-shim.js` |
 | 스매시 (실제 지도 부수기) | `/smash`, `/api/smash/...` | `controller/SmashController` · `service/smash/` (집계 SQL 이라 JPA 대신 JdbcTemplate) · SQL `resources/db/*.sql` · `js/smash/` |
+| 송년회 시상식 (올해의 상·경품 추첨, 서버 저장 없음) | `/awards` | `controller/AwardsController` · 상 목록 `service/AwardPack` · `templates/game/awards.html`(+`awards-guide.html`) · `css/awards.css` · `js/awards/` (plan 수상자·시간표, stage 연출, audio 합성 소리, cert 상장 캔버스) |
 | 모루디펜스 | `/forgewall` | `controller/ForgewallController` (게임 본체는 이 저장소에 없음, 아래 '알아 둘 것') |
 | 점수·랭킹 | `POST /api/scores`, `/api/scores/leaderboards` | `GameController` · `service/GameService` · `entity/GameScore` |
 | 영어·일본어 주소 | `/en/{게임}` `/ja/{게임}` | `config/LocalePrefixFilter`·`PathLocaleResolver` · 문구 `resources/i18n/messages*.properties` |
