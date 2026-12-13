@@ -1,17 +1,19 @@
 /*
- * 준비 화면. 시상식은 랜덤이 아님: 사회자가 상마다 받을 사람을 고르고, 무대는 그 사람을 두근두근 발표만 함.
- * 참석자 글상자 → 상 목록(발표 순서대로, '+ 상 추가'·▲▼) → 맨 아래 대상 카드에서 받을 사람. 랜덤은 경품 추첨 탭만.
- * 설정은 localStorage 에 저장해 다음에 그대로. 사용자 입력은 전부 textContent·value 로만 넣음 (innerHTML 금지)
+ * 준비 화면. 시상식은 랜덤이 아님: 사회자가 상마다 받을 사람(여러 명이면 공동 수상)을 고르고, 무대는 두근두근 발표만 함.
+ * 참석자 글상자 → 상 목록(발표 순서대로, '+ 상 추가'·▲▼) → 맨 아래 대상 카드. 랜덤은 경품 추첨 탭만.
+ * 준비 내용은 이 기기 localStorage 에 저장(전날 준비 → 당일 진행). 사용자 입력은 textContent·value 로만 넣음
  */
 
-const STORE_KEY = 'bw_awards_v3';
+import { el, renderWinnerPicks, renderCandidates, renderPrizeRows } from './setup-picks.js';
+
+const STORE_KEY = 'bw_awards_v4';
 const MAX_PEOPLE = 30;
 const MAX_NAME = 10;
 const MAX_AWARD = 20;
 const MAX_EXTRAS = 29;
-const MAX_PRIZE = 25;
+const UNDO_MS = 2000;
 const SAMPLE = '민수 지영 현우 서연 준호 하은 도윤 수빈';
-const DEFAULT_PRIZES = ['백화점 상품권', '치킨 기프티콘', '커피 기프티콘'];
+const DEFAULT_PRIZES = [{ name: '백화점 상품권', count: 1 }, { name: '치킨 기프티콘', count: 1 }, { name: '커피 기프티콘', count: 1 }];
 const SPLIT = /[\s,、]+/;
 
 export const customText = (name) => `2026년 한 해 동안 '${name}'에 걸맞은 활약을 펼쳤기에`;
@@ -31,13 +33,16 @@ export class Setup {
 
     // ── 저장
     load() {
-        const base = { mode: 'award', text: '', grandName: this.grand.name, grandSub: this.grand.sub, grandWinner: '', extras: [], pack: 'company', prizes: DEFAULT_PRIZES.slice(), multi: false, tension: 'normal' };
+        const base = { mode: 'award', text: '', grandName: this.grand.name, grandSub: this.grand.sub, grand: { winners: [], cands: null }, extras: [], pack: 'company', prizes: DEFAULT_PRIZES.map((p) => ({ ...p })), multi: false, tension: 'normal', candCount: 4 };
         try {
             const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
             if (saved && typeof saved === 'object') Object.assign(base, saved);
         } catch (e) { }
         base.text = String(base.text || '').slice(0, 600);
         if (!Array.isArray(base.extras)) base.extras = [];
+        if (!base.grand || !Array.isArray(base.grand.winners)) base.grand = { winners: [], cands: null };
+        base.extras.forEach((x) => { if (!Array.isArray(x.winners)) x.winners = []; });
+        base.prizes = (Array.isArray(base.prizes) ? base.prizes : []).map((p) => ({ name: String(p.name || ''), count: Math.max(1, Math.min(30, p.count | 0 || 1)) }));
         if (!this.packs.some((p) => p.key === base.pack)) base.pack = this.packs[0].key;
         return base;
     }
@@ -63,15 +68,20 @@ export class Setup {
         const ta = $('aw-people');
         ta.addEventListener('input', () => { this.state.text = ta.value; this.save(); this.renderPeople(); });
         $('aw-sample').addEventListener('click', () => { this.state.text = SAMPLE; this.set({}); });
+        $('aw-clear').addEventListener('click', () => this.clearPeople());
+        $('aw-toast-undo').addEventListener('click', () => this.undoClear());
         $('aw-hero-edit').addEventListener('click', () => this.editHero(true));
         $('aw-hero-done').addEventListener('click', () => this.editHero(false));
         $('aw-hero-include').addEventListener('click', () => { this.part2 = false; this.render(); });
         $('aw-award-add').addEventListener('click', () => this.addExtra());
         $('aw-prize-add').addEventListener('click', () => {
-            if (this.state.prizes.length < MAX_PEOPLE) { this.state.prizes.push(''); this.render(); }
+            if (this.state.prizes.length < MAX_PEOPLE) { this.state.prizes.push({ name: '', count: 1 }); this.render(); }
         });
         $('aw-multi').addEventListener('change', (e) => this.set({ multi: e.target.checked }));
         $('aw-tension').querySelectorAll('[data-tension]').forEach((b) => b.addEventListener('click', () => this.set({ tension: b.dataset.tension })));
+        $('aw-cand-count').querySelectorAll('[data-cands]').forEach((b) => b.addEventListener('click', () => {
+            this.set({ candCount: b.dataset.cands === 'all' ? 'all' : Number(b.dataset.cands) });
+        }));
     }
 
     set(patch) {
@@ -105,12 +115,35 @@ export class Setup {
 
     addExtra() {
         if (this.state.extras.length >= MAX_EXTRAS) return;
-        this.state.extras.push({ id: 'x' + Date.now(), name: '', sub: '', text: '', suggested: '', winner: '' });
+        this.state.extras.push({ id: 'x' + Date.now(), name: '', sub: '', text: '', suggested: '', winners: [], cands: null });
         this.render();
     }
 
     removeName(name) {
         this.state.text = this.people().filter((p) => p !== name).join(' ');
+        this.set({});
+    }
+
+    // 모두 지우기: 확인 창 대신 잠깐 '되돌리기'
+    clearPeople() {
+        const s = this.state;
+        this.undo = JSON.stringify({ text: s.text, grand: s.grand, extras: s.extras });
+        s.text = '';
+        s.grand = { winners: [], cands: null };
+        s.extras.forEach((x) => { x.winners = []; x.cands = null; });
+        this.set({});
+        const toast = this.$('aw-toast');
+        this.$('aw-toast-text').textContent = '참석자를 모두 지웠어요';
+        toast.hidden = false;
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => { toast.hidden = true; this.undo = null; }, UNDO_MS);
+    }
+
+    undoClear() {
+        if (!this.undo) return;
+        Object.assign(this.state, JSON.parse(this.undo));
+        this.undo = null;
+        this.$('aw-toast').hidden = true;
         this.set({});
     }
 
@@ -120,25 +153,24 @@ export class Setup {
         const $ = this.$;
         const award = s.mode === 'award';
         this.root.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === s.mode)));
-        $('aw-steps').hidden = !award;
+        ['aw-steps', 'aw-extras', 'aw-award-add', 'aw-cand-wrap'].forEach((id) => { $(id).hidden = !award; });
         $('aw-hero').hidden = !award || this.part2;
         $('aw-hero-part2').hidden = !award || !this.part2;
         $('aw-hero-name').textContent = s.grandName;
         $('aw-hero-sub').textContent = s.grandSub;
-        $('aw-extras').hidden = !award;
-        $('aw-award-add').hidden = !award;
         $('aw-secret').hidden = !award;
         $('aw-prize-block').hidden = award;
         $('aw-multi-wrap').hidden = award;
-        $('aw-multi').checked = s.multi || s.prizes.length > this.people().length;
+        $('aw-multi').checked = s.multi;
         if ($('aw-people').value !== s.text) $('aw-people').value = s.text;
         this.renderPeople();
-        this.renderPrizes();
+        renderPrizeRows($('aw-prize-list'), s.prizes, () => { this.save(); this.render(); }, () => { this.save(); this.renderStart(this.people()); });
         $('aw-tension').querySelectorAll('[data-tension]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tension === s.tension)));
+        $('aw-cand-count').querySelectorAll('[data-cands]').forEach((b) => b.setAttribute('aria-pressed', String(String(s.candCount) === b.dataset.cands)));
         this.save();
     }
 
-    // 이름 칩·받을 사람 칩·큰 버튼은 글자를 칠 때마다 바뀜
+    // 이름 칩·받을 사람·후보·큰 버튼은 글자를 칠 때마다 바뀜
     renderPeople() {
         const $ = this.$;
         const people = this.people();
@@ -157,6 +189,7 @@ export class Setup {
             box.append(chip);
         }
         $('aw-people-count').textContent = `${people.length}명`;
+        $('aw-clear').hidden = !this.state.text.trim();
         const words = this.state.text.split(SPLIT).filter(Boolean);
         const notes = [];
         if (words.length > new Set(words).size) notes.push('같은 이름은 한 번만 들어가요');
@@ -164,34 +197,11 @@ export class Setup {
         if (words.some((w) => w.length > MAX_NAME)) notes.push(`이름은 ${MAX_NAME}자까지예요`);
         $('aw-people-note').textContent = notes.join(' · ');
         $('aw-sample').hidden = people.length > 0;
-        this.renderPicks($('aw-hero-picks'), $('aw-hero-pick-label'), people, this.state.grandWinner, (n) => { this.state.grandWinner = n; this.save(); this.renderPeople(); });
+        const redraw = () => { this.save(); this.renderPeople(); };
+        renderWinnerPicks($('aw-hero-picks'), $('aw-hero-pick-label'), people, this.state.grand, redraw);
+        renderCandidates($('aw-hero-cands'), people, this.state.grand, this.state.candCount, redraw);
         this.renderExtras(people);
         this.renderStart(people);
-    }
-
-    // 받을 사람 칩: 하나만 고름, 고른 칩만 금색. 다시 누르면 해제. 안 고른 동안은 칩이 깜빡이고 위에 안내
-    renderPicks(box, label, people, current, onPick) {
-        box.replaceChildren();
-        box.classList.toggle('is-waiting', people.length > 0 && !current);
-        label.replaceChildren();
-        if (!people.length) {
-            label.textContent = '받을 사람';
-            box.append(el('span', 'aw-pick-empty', '참석자를 먼저 적어 주세요'));
-            return;
-        }
-        if (current) {
-            label.textContent = `✓ ${current} 님이 받아요`;
-        } else {
-            label.append(el('span', 'aw-bounce', '👇'), ' 상 받을 사람을 눌러 주세요');
-        }
-        label.classList.toggle('is-done', !!current);
-        for (const name of people) {
-            const b = el('button', 'aw-pick' + (name === current ? ' is-on' : ''), name === current ? `✓ ${name}` : name);
-            b.type = 'button';
-            b.setAttribute('aria-pressed', String(name === current));
-            b.addEventListener('click', () => onPick(name === current ? '' : name));
-            box.append(b);
-        }
     }
 
     renderExtras(people) {
@@ -199,6 +209,7 @@ export class Setup {
         box.replaceChildren();
         const list = this.state.extras;
         this.$('aw-hero-badge').hidden = !list.length;
+        const redraw = () => { this.save(); this.renderPeople(); };
         list.forEach((x, i) => {
             const row = el('div', 'aw-extra');
             const top = el('div', 'aw-extra-top');
@@ -208,7 +219,7 @@ export class Setup {
                 mv.type = 'button';
                 mv.disabled = !list[i + d];
                 mv.setAttribute('aria-label', `${i + 1}번째 상 ${word}`);
-                mv.addEventListener('click', () => { [list[i], list[i + d]] = [list[i + d], list[i]]; this.save(); this.renderPeople(); });
+                mv.addEventListener('click', () => { [list[i], list[i + d]] = [list[i + d], list[i]]; redraw(); });
                 top.append(mv);
             });
             const del = el('button', 'aw-move', '🗑');
@@ -229,8 +240,10 @@ export class Setup {
             row.append(top, label, name, el('p', 'aw-extra-or', '또는 추천에서 고르기'), this.suggestBox(x));
             const pickLabel = el('p', 'aw-pick-label');
             const picks = el('div', 'aw-picks');
-            this.renderPicks(picks, pickLabel, people, x.winner, (n) => { x.winner = n; this.save(); this.renderPeople(); });
-            row.append(pickLabel, picks);
+            const cands = el('div', 'aw-cands');
+            renderWinnerPicks(picks, pickLabel, people, x, redraw);
+            renderCandidates(cands, people, x, this.state.candCount, redraw);
+            row.append(pickLabel, picks, cands);
             box.append(row);
         });
     }
@@ -265,39 +278,48 @@ export class Setup {
 
     renderStart(people) {
         const btn = this.$('aw-start');
+        const problem = this.problem(people);
+        setOff(btn, !!problem);
+        if (problem) btn.textContent = problem.text;
+        else if (this.state.mode === 'prize') btn.textContent = `🎁 추첨 시작 (경품 ${this.state.prizes.length}개)`;
+        else {
+            const n = this.awardItems(people).length;
+            btn.textContent = n > 1 ? `🎤 시상식 시작 (상 ${n}개)` : '🎤 시상식 시작';
+        }
+    }
+
+    // 시작 못 하는 이유와 그 자리. 없으면 null
+    problem(people) {
+        const $ = this.$;
         const s = this.state;
-        const n = people.length;
+        if (people.length < 2) return { text: '이름을 2명 이상 적어 주세요', at: $('aw-people') };
         if (s.mode === 'prize') {
-            setOff(btn, n < 2 || !s.prizes.length);
-            btn.textContent = n < 2 ? '이름을 2명 이상 적어 주세요' : `🎁 추첨 시작 (경품 ${s.prizes.length}개)`;
-            return;
+            if (!s.prizes.length) return { text: '경품을 넣어 주세요', at: $('aw-prize-add') };
+            const empty = s.prizes.findIndex((p) => !p.name.trim());
+            if (empty >= 0) return { text: '경품 이름을 적어 주세요', at: $('aw-prize-list').children[empty] };
+            const total = s.prizes.reduce((a, p) => a + p.count, 0);
+            if (!s.multi && total > people.length) return { text: '경품 인원이 참석자보다 많아요', at: $('aw-prize-list') };
+            return null;
         }
         const items = this.awardItems(people);
-        const unpicked = items.some((it) => !it.winner);
-        const unnamed = items.some((it) => !it.name);
-        setOff(btn, n < 2 || !items.length || unpicked || unnamed);
-        if (n < 2) btn.textContent = '이름을 2명 이상 적어 주세요';
-        else if (!items.length) btn.textContent = "'+ 상 추가'로 발표할 상을 넣어 주세요";
-        else if (unnamed) btn.textContent = '상 이름을 적어 주세요';
-        else if (unpicked) btn.textContent = '받을 사람을 골라 주세요';
-        else btn.textContent = items.length > 1 ? `🎤 시상식 시작 (상 ${items.length}개)` : '🎤 시상식 시작';
+        if (!items.length) return { text: "'+ 상 추가'로 발표할 상을 넣어 주세요", at: $('aw-award-add') };
+        const rows = [...$('aw-extras').querySelectorAll('.aw-extra')];
+        const rowOf = (i) => (items[i].grand ? $('aw-hero') : rows[i]);
+        for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            if (!it.name) return { text: '상 이름을 적어 주세요', at: rowOf(i).querySelector('.aw-row-name') };
+            if (!it.winners.length) return { text: '받을 사람을 골라 주세요', at: rowOf(i).querySelector('.aw-picks') };
+            if (it.cands && new Set(it.cands.concat(it.winners)).size <= it.winners.length && people.length > it.winners.length) {
+                return { text: '후보를 받을 사람보다 1명 이상 더 골라 주세요', at: rowOf(i).querySelector('.aw-cand-chips') };
+            }
+        }
+        return null;
     }
 
     // 회색 버튼을 누르면: 아직 안 된 곳으로 스크롤하고 흔들어 보여 줌
     showMissing() {
-        const $ = this.$;
-        let target = null;
-        if (this.people().length < 2) target = $('aw-people');
-        else if (this.state.mode === 'award') {
-            const rows = [...$('aw-extras').querySelectorAll('.aw-extra')];
-            const items = this.awardItems(this.people());
-            const idx = items.findIndex((it) => !it.name || !it.winner);
-            if (idx >= 0) {
-                const it = items[idx];
-                const row = it.grand ? $('aw-hero') : rows[idx];
-                target = !it.name ? row.querySelector('.aw-row-name') : row.querySelector('.aw-picks');
-            }
-        }
+        const p = this.problem(this.people());
+        const target = p && p.at;
         if (!target) return;
         target.scrollIntoView({ behavior: 'smooth', block: 'center' });
         target.classList.remove('is-shake');
@@ -308,55 +330,25 @@ export class Setup {
     // 발표 순서: 추가한 상 → 대상(늘 마지막)
     awardItems(people) {
         const s = this.state;
-        const ok = (w) => (people.includes(w) ? w : '');
+        const keep = (list) => list.filter((w) => people.includes(w));
         const items = s.extras.map((x) => {
             const name = (x.name || '').trim();
             const fromSuggest = name && name === x.suggested;
-            return { name, sub: fromSuggest ? x.sub : '', text: fromSuggest ? x.text : customText(name), grand: false, winner: ok(x.winner) };
+            return { name, sub: fromSuggest ? x.sub : '', text: fromSuggest ? x.text : customText(name), grand: false, winners: keep(x.winners), cands: x.cands ? keep(x.cands) : null };
         });
-        if (!this.part2) items.push({ name: s.grandName, sub: s.grandSub, text: this.grand.text, grand: true, winner: ok(s.grandWinner) });
+        if (!this.part2) items.push({ name: s.grandName, sub: s.grandSub, text: this.grand.text, grand: true, winners: keep(s.grand.winners), cands: s.grand.cands ? keep(s.grand.cands) : null });
         return items;
-    }
-
-    renderPrizes() {
-        const box = this.$('aw-prize-list');
-        box.replaceChildren();
-        this.state.prizes.forEach((p, i) => {
-            const row = el('div', 'aw-row');
-            row.append(el('span', 'aw-rank', `${i + 1}등`));
-            const input = el('input', 'aw-row-name');
-            input.value = p;
-            input.maxLength = MAX_PRIZE;
-            input.placeholder = '경품 이름';
-            input.setAttribute('aria-label', `${i + 1}등 경품`);
-            input.addEventListener('input', () => { this.state.prizes[i] = input.value; this.save(); });
-            const del = el('button', 'aw-row-del', '✕');
-            del.type = 'button';
-            del.setAttribute('aria-label', `${i + 1}등 지우기`);
-            del.addEventListener('click', () => { this.state.prizes.splice(i, 1); this.render(); });
-            row.append(input, del);
-            box.append(row);
-        });
     }
 
     // 시작할 설정. 문제가 있으면 문구를 돌려줌
     config() {
         const s = this.state;
         const people = this.people();
-        if (people.length < 2) return { error: '참석자를 2명 이상 적어 주세요' };
-        const base = { mode: s.mode, people, tension: s.tension, pack: s.pack, part2: this.part2 };
-        if (s.mode === 'award') {
-            const items = this.awardItems(people);
-            if (!items.length) return { error: '발표할 상을 넣어 주세요' };
-            if (items.some((it) => !it.name)) return { error: '상 이름을 적어 주세요' };
-            if (items.some((it) => !it.winner)) return { error: '받을 사람을 골라 주세요' };
-            // 수상자는 사회자가 정함 → 후보는 늘 참석자 전원(multi), rig 로 수상자 고정
-            return { ...base, multi: true, items: items.map((it) => ({ ...it, rig: it.winner })) };
-        }
-        const prizes = s.prizes.map((p, i) => ({ rank: i + 1, name: p.trim() }));
-        if (!prizes.length) return { error: '경품을 하나 이상 넣어 주세요' };
-        if (prizes.some((p) => !p.name)) return { error: '이름이 빈 경품이 있어요' };
-        const items = prizes.reverse().map((p) => ({ name: `${p.rank}등 ${p.name}`, sub: p.name, rank: p.rank, grand: p.rank === 1 }));
+        const problem = this.problem(people);
+        if (problem) return { error: problem.text };
+        const base = { mode: s.mode, people, tension: s.tension, candCount: s.candCount, pack: s.pack, part2: this.part2 };
+        if (s.mode === 'award') return { ...base, items: this.awardItems(people) };
+        const items = s.prizes.map((p, i) => ({ rank: i + 1, name: `${i + 1}등 ${p.name.trim()}`, sub: p.name.trim(), count: p.count, grand: i === 0 })).reverse();
         return { ...base, multi: s.multi, items };
     }
 }
@@ -365,11 +357,4 @@ export class Setup {
 function setOff(btn, off) {
     btn.classList.toggle('is-off', off);
     btn.setAttribute('aria-disabled', String(off));
-}
-
-function el(tag, cls, text) {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text != null) e.textContent = text;
-    return e;
 }

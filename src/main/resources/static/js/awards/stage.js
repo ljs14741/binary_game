@@ -1,11 +1,12 @@
 /*
- * 무대 연출. 상 하나마다: 0 봉투 → A 탈락 → B 최후 3인 → C 결승 2인(스포트라이트 왕복 감속) → 정지·1초 정적 → (반전) → D 발표.
+ * 무대 연출. 상 하나마다: 봉투 → 후보 소개 → A 탈락 → B 최후 3인 → C 결승 2인(스포트라이트 왕복 감속) → 정지·1초 정적 → (반전) → D 발표.
+ * 공동 수상은 받을 사람 수 + 1 명 남을 때까지 탈락 → 빛이 돌다 한 장이 빠지는 결승 → 동시 발표.
  * 수상자는 plan.js 가 이미 정함. 여기선 시간·소리·빛·떨림만 다룸. 화면 두 번 탭 = 바로 발표
  */
 
 import { Confetti } from './confetti.js';
-
-const CARD_RATIO = 1.45;
+import { stageFx, notThis, card } from './stage-fx.js';
+import { stageOpen } from './stage-open.js';
 
 export class Stage {
     constructor(audio, hooks) {
@@ -18,6 +19,7 @@ export class Stage {
             strip: $('aw-strip'), stripName: $('aw-strip-name'), stripSub: $('aw-strip-sub'), beam: $('aw-beam'), pool: $('aw-pool'),
             twist: $('aw-twist'), tear: $('aw-tear'), reveal: $('aw-reveal'), rvKicker: $('aw-reveal-kicker'), rvName: $('aw-reveal-name'),
             rvSub: $('aw-reveal-sub'), mini: $('aw-mini'), envStep: $('aw-env-step'),
+            curtain: $('aw-curtain'), curtainGo: $('aw-curtain-go'), curtainFull: $('aw-curtain-full'), introGo: $('aw-intro-go'),
             order: $('aw-order'), orderTitle: $('aw-order-title'), orderList: $('aw-order-list'), orderGo: $('aw-order-go'), next: $('aw-next'), certBtn: $('aw-cert-view'),
             flash: $('aw-flash'), host: $('aw-host'), progress: $('aw-progress'), sound: $('aw-sound'), full: $('aw-full'), close: $('aw-close')
         };
@@ -67,7 +69,17 @@ export class Stage {
         this.aborted = false;
         this.el.stage.hidden = false;
         document.documentElement.style.overflow = 'hidden';
-        if (navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { this.lock = l; }).catch(() => { });
+        this.keepAwake();
+        if (!this.onVisible) {
+            // 화면 꺼짐 방지는 탭이 가려지면 풀리므로 다시 보일 때 다시 잡음
+            this.onVisible = () => { if (document.visibilityState === 'visible' && !this.el.stage.hidden) this.keepAwake(); };
+            document.addEventListener('visibilitychange', this.onVisible);
+        }
+    }
+
+    keepAwake() {
+        if (!navigator.wakeLock) return;
+        navigator.wakeLock.request('screen').then((l) => { this.lock = l; }).catch(() => { });
     }
 
     close() {
@@ -115,6 +127,8 @@ export class Stage {
         e.progress.textContent = `${r.index + 1} / ${total}`;
         await this.envelope(r, total);
         if (this.aborted) return 'abort';
+        if (r.intro) await this.introduce(r);
+        if (this.aborted) return 'abort';
         this.running = true;
         this.skipping = false;
         await this.sequence(r);
@@ -125,30 +139,6 @@ export class Stage {
         return new Promise((res) => {
             e.next.onclick = () => { e.next.onclick = null; res('next'); };
             this.waiters.add(() => res('abort'));
-        });
-    }
-
-    // 상이 둘 이상이면 무대 시작에 "오늘의 시상 순서" (상 이름만, 받을 사람은 안 나옴)
-    showOrder(plan) {
-        const e = this.el;
-        const rounds = plan.rounds;
-        if (rounds.length < 2) return Promise.resolve();
-        this.reset();
-        const prize = plan.mode === 'prize';
-        e.progress.textContent = '';
-        e.orderTitle.textContent = prize ? '오늘의 추첨 순서' : '오늘의 시상 순서';
-        e.orderList.replaceChildren(...rounds.map((r) => {
-            const li = document.createElement('li');
-            li.textContent = r.item.name;
-            if (r.grand) li.className = 'is-grand';
-            return li;
-        }));
-        e.orderGo.textContent = prize ? '첫 번째 추첨 ▶' : '첫 번째 상 발표 ▶';
-        this.host(prize ? `오늘 경품은 모두 ${rounds.length}개입니다!` : `오늘 시상은 모두 ${rounds.length}개입니다!`);
-        e.order.hidden = false;
-        return new Promise((res) => {
-            e.orderGo.onclick = () => { e.orderGo.onclick = null; this.audio.unlock(); e.order.hidden = true; res(); };
-            this.waiters.add(res);
         });
     }
 
@@ -169,6 +159,8 @@ export class Stage {
         e.tear.hidden = true;
         e.reveal.hidden = true;
         e.order.hidden = true;
+        e.introGo.hidden = true;
+        e.curtain.hidden = true;
         e.mini.replaceChildren();
         this.waiters.clear();
         this.cards = new Map();
@@ -183,12 +175,14 @@ export class Stage {
         const e = this.el;
         const prize = !!r.item.rank;
         const solo = total === 1;
+        e.drum.textContent = r.intro ? '🎤 후보 소개 ▶' : '🥁 두구두구 ▶';
         e.envKicker.textContent = prize ? `${r.item.rank}등 경품` : solo ? '2026 송년회 시상식' : r.grand ? '대망의 마지막 상' : r.index === 0 ? '첫 번째 상' : '다음 상은';
         e.envName.textContent = prize ? r.item.sub : r.item.name;
         e.envSub.textContent = prize ? `${r.item.rank}등` : r.item.sub ? (r.item.sub.startsWith('"') ? r.item.sub : `"${r.item.sub}"`) : '';
         const next = this.plan && this.plan.rounds[r.index + 1];
         e.envStep.textContent = solo ? '' : `${r.index + 1} / ${total} · ${next ? `다음은 ${next.item.rank ? next.item.rank + '등' : next.item.name}` : '마지막 순서'}`;
-        if (prize) this.host(r.grand ? `대망의 1등, ${r.item.sub}! 숨 한번 고르시고…` : `${r.item.rank}등 ${r.item.sub} 추첨! 과연 누구에게?`);
+        const many = r.item.count > 1 ? ` ${r.item.count}명` : '';
+        if (prize) this.host(r.grand ? `대망의 1등, ${r.item.sub}${many}! 숨 한번 고르시고…` : `${r.item.rank}등 ${r.item.sub}${many} 추첨! 과연 누구에게?`);
         else if (r.grand && solo) this.host(`지금부터 ${r.item.name}을 발표하겠습니다. 모두 숨 한번 고르시고…`);
         else if (r.grand) this.host(`드디어 마지막, ${r.item.name}입니다. 숨 한번 고르시고…`);
         else this.host(`${r.index === 0 ? '첫 번째 상' : '다음은'} ${r.item.name}! 과연 누구일까요?`);
@@ -209,33 +203,43 @@ export class Stage {
         });
     }
 
-    async sequence(r) {
+    showStrip(r) {
         const e = this.el;
         const prize = !!r.item.rank;
         e.stripName.textContent = prize ? `${r.item.rank}등 · ${r.item.sub}` : r.item.name;
-        e.stripSub.textContent = prize ? '' : r.item.sub;
+        e.stripSub.textContent = prize ? (r.item.count > 1 ? `${r.item.count}명` : '') : r.item.sub;
         e.strip.classList.add('is-on');
+    }
+
+    async sequence(r) {
+        this.showStrip(r);
         const n = r.candidates.length;
-        if (n === 1) {
-            this.host('남은 한 분! 바로 발표합니다');
+        const k = r.winners.length;
+        if (n === k) {
+            this.host(k > 1 ? '모두 받습니다! 바로 발표합니다' : '남은 한 분! 바로 발표합니다');
             this.audio.drumStart(0.6);
-            this.flipTo([r.winner], 'is-trio');
+            this.flipTo(r.winners, k > 3 ? 'is-group' : 'is-trio');
             await this.wait(1600);
             this.audio.drumStop(true);
             return;
         }
         this.audio.drumStart(0.25);
+        if (k > 1) {
+            if (n > k + 1) await this.phaseEliminate(r);
+            if (this.stopped) return;
+            await this.phaseGroup(r);
+            return;
+        }
         if (n > 3) await this.phaseEliminate(r);
         if (this.stopped) return;
-        const third = r.elimination.third;
-        if (third) await this.phaseTrio(r, third);
+        if (r.third) await this.phaseTrio(r, r.third);
         if (this.stopped) return;
         await this.phaseDuel(r);
     }
 
     // A. 탈락: 이름표 전부 → 하나씩 회색으로 떨어짐
     async phaseEliminate(r) {
-        this.layoutGrid(r.candidates);
+        if (!this.el.grid.children.length) this.layoutGrid(r.candidates);
         this.host('후보가 좁혀지고 있습니다…');
         await this.wait(800);
         const t0 = performance.now();
@@ -253,7 +257,7 @@ export class Stage {
             });
             this.audio.thud();
             this.audio.drumLevel(0.25 + 0.4 * ((i + 1) / ticks.length), 0.3);
-            if (i === ticks.length - 2) this.host('네 명 남았습니다…');
+            if (i === ticks.length - 2 && r.winners.length === 1) this.host('네 명 남았습니다…');
         }
         await this.wait(650);
     }
@@ -331,6 +335,51 @@ export class Stage {
         e.twist.hidden = true;
     }
 
+    // C(공동 수상). 남은 받을 사람 수 + 1 명 사이를 빛이 돌다 느려짐 → 멈춘 한 장이 빠짐 (정적 1초)
+    async phaseGroup(r) {
+        const e = this.el;
+        const names = r.candidates.filter((p) => r.finalists.includes(p));
+        this.flipTo(names, names.length > 3 ? 'is-group' : 'is-trio');
+        this.host(`${names.length}명 남았습니다! 이 중 한 명만 빠집니다`);
+        await this.wait(900);
+        if (this.stopped) return;
+        const total = r.finalSeconds;
+        e.stage.classList.add('is-duel');
+        e.final.classList.add('is-tense');
+        e.zoom.style.transition = `transform ${total}s cubic-bezier(0.4, 0, 0.6, 1)`;
+        e.zoom.style.transform = 'scale(1.06)';
+        this.audio.drumLevel(1, total * 0.9);
+        this.audio.heartStart(total, 0.8, 0.36, (k) => {
+            e.final.style.setProperty('--j', `${(0.4 + k * 2.2).toFixed(2)}px`);
+            if (navigator.vibrate) navigator.vibrate(22 + Math.round(k * 25));
+        });
+        const loser = names.find((p) => !r.winners.includes(p));
+        const m = names.length;
+        let lit = ((names.indexOf(loser) - r.hops.length) % m + m) % m;
+        this.light(names, lit, 0.08);
+        for (const gap of r.hops) {
+            await this.wait(gap * 1000);
+            if (this.stopped) return;
+            lit = (lit + 1) % m;
+            this.light(names, lit, Math.min(0.32, gap * 0.55));
+            this.audio.tick(gap > 0.5);
+        }
+        this.audio.stopAll();
+        this.audio.stopHit();
+        e.final.classList.add('is-frozen');
+        this.shake(3, 0.2);
+        this.host('');
+        await this.wait(1000);
+        if (this.stopped) return;
+        const lc = this.cards.get(loser);
+        lc.style.setProperty('--tilt', '-8deg');
+        lc.classList.add('is-out');
+        this.audio.thud();
+        e.beam.classList.remove('is-on');
+        e.pool.classList.remove('is-on');
+        await this.wait(900);
+    }
+
     // D. 발표: 봉투 찢기 + 이름 + 꽃가루 + 심벌·팡파르·박수 + 크게 흔들림
     async reveal(r, total, certCanvas) {
         const e = this.el;
@@ -356,9 +405,12 @@ export class Stage {
         setTimeout(() => this.audio.applause(3.2), 900);
         this.confetti.burst(3, r.grand);
         if (navigator.vibrate) navigator.vibrate([70, 40, 150]);
-        e.rvKicker.textContent = prize ? `🎁 ${r.item.rank}등 ${r.item.sub}` : `🏆 ${r.item.name}`;
-        e.rvName.textContent = r.winner;
-        e.rvSub.textContent = prize ? '당첨을 축하합니다! 🎉' : '축하합니다! 🎉';
+        const co = r.winners.length > 1;
+        e.rvKicker.textContent = (prize ? `🎁 ${r.item.rank}등 ${r.item.sub}` : `🏆 ${r.item.name}`) + (co && !prize ? ' · 공동 수상!' : '');
+        e.rvName.textContent = r.winners.join('·');
+        e.rvName.classList.toggle('is-multi', co);
+        e.rvName.style.setProperty('--n', String(r.winners.length));
+        e.rvSub.textContent = prize ? '당첨을 축하합니다! 🎉' : co ? `${r.winners.length}분 모두 축하합니다! 🎉` : '축하합니다! 🎉';
         if (certCanvas) e.mini.append(certCanvas);
         e.mini.hidden = !certCanvas;
         e.certBtn.hidden = !certCanvas;
@@ -366,119 +418,10 @@ export class Stage {
         e.next.textContent = last ? (prize ? '추첨 결과 보기 ▶' : '시상 결과 보기 ▶') : (prize ? '다음 추첨 ▶' : '다음 상 ▶');
         e.reveal.hidden = false;
         [e.rvKicker, e.rvName, e.rvSub].forEach((x) => { x.style.animation = 'none'; void x.offsetWidth; x.style.animation = ''; });
-        this.host(prize ? '축하합니다! 🎉 큰 박수 부탁드립니다!' : '축하합니다! 🎉 수상 소감 한마디 부탁드립니다!');
+        this.host(prize ? '축하합니다! 🎉 큰 박수 부탁드립니다!' : co ? '공동 수상입니다! 🎉 한 분씩 소감 부탁드립니다!' : '축하합니다! 🎉 수상 소감 한마디 부탁드립니다!');
         this.hooks.onReveal && this.hooks.onReveal(r);
         setTimeout(() => { e.tear.hidden = true; }, 800);
     }
-
-    // ── 화면 도우미
-    layoutGrid(names) {
-        const g = this.el.grid;
-        g.replaceChildren();
-        g.classList.add('is-on');
-        const n = names.length;
-        const gap = n > 16 ? 8 : 12;
-        const W = (g.clientWidth || window.innerWidth * 0.8) - 2;   // 소수점 폭 때문에 한 줄 덜 들어가는 것 방지
-        const H = g.clientHeight || window.innerHeight * 0.6;
-        let best = 0;
-        for (let cols = 1; cols <= n; cols++) {
-            const rows = Math.ceil(n / cols);
-            const w = Math.min((W - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows) * CARD_RATIO);
-            best = Math.max(best, w);
-        }
-        const w = Math.floor(Math.min(best, 230));
-        g.style.setProperty('--gap', gap + 'px');
-        g.style.setProperty('--cw', w + 'px');
-        g.style.setProperty('--ch', Math.floor(w / CARD_RATIO) + 'px');
-        names.forEach((name, i) => {
-            const c = card(name);
-            c.style.setProperty('--fs', Math.min(w * 0.22, (w - 14) / (Array.from(name).length * 0.98)).toFixed(1) + 'px');
-            c.style.setProperty('--d', (i * Math.min(0.04, 0.6 / n)).toFixed(3) + 's');
-            g.append(c);
-            this.cards.set(name, c);
-        });
-    }
-
-    // 지금 보이는 이름표 위치에서 큰 카드로 날아오게 (FLIP)
-    flipTo(names, layout) {
-        const f = this.el.final;
-        const from = new Map();
-        names.forEach((n) => { const c = this.cards.get(n); if (c && c.isConnected) from.set(n, c.getBoundingClientRect()); });
-        f.replaceChildren();
-        f.className = 'aw-final ' + layout;
-        const next = new Map();
-        names.forEach((name, i) => {
-            if (layout === 'is-duel' && i === 1) f.append(Object.assign(document.createElement('div'), { className: 'aw-vs', textContent: 'VS' }));
-            const c = card(name);
-            f.append(c);
-            next.set(name, c);
-        });
-        this.el.grid.replaceChildren();
-        this.cards = next;
-        next.forEach((c, name) => {
-            const a = from.get(name);
-            if (!a) return;
-            const b = c.getBoundingClientRect();
-            c.style.transition = 'none';
-            c.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
-            void c.offsetWidth;
-            c.style.transition = '';
-            c.style.transform = '';
-        });
-        // 긴 이름은 카드 안에 들어가게 글자를 줄임
-        const longest = Math.max(...names.map((n) => Array.from(n).length));
-        if (longest > 4) {
-            const vmin = (layout === 'is-duel' ? 40 : 30) / longest;
-            next.forEach((c) => c.style.setProperty('--fs', `${vmin.toFixed(1)}vmin`));
-        }
-    }
-
-    light(pair, idx, dur) {
-        const e = this.el;
-        pair.forEach((name, i) => {
-            const c = this.cards.get(name);
-            c.classList.toggle('is-lit', i === idx);
-            c.classList.toggle('is-dim', i !== idx);
-        });
-        // 줌(확대) 중이라 화면 좌표를 줌 안쪽 좌표로 바꿔서 씀
-        const c = this.cards.get(pair[idx]).getBoundingClientRect();
-        const z = e.zoom.getBoundingClientRect();
-        const k = z.width / e.stage.clientWidth;
-        const cx = (c.left + c.width / 2 - z.left) / k;
-        const dx = cx - e.stage.clientWidth / 2;
-        const dy = (c.top + c.height * 0.6 - z.top) / k;
-        const bottom = (c.bottom - z.top) / k;
-        const len = Math.hypot(dx, dy);
-        e.beam.style.transition = `transform ${dur}s ease-out, height ${dur}s ease-out, opacity 0.4s`;
-        e.beam.style.height = `${len}px`;
-        e.beam.style.transform = `rotate(${(-Math.atan2(dx, dy) * 180 / Math.PI).toFixed(2)}deg)`;
-        e.beam.classList.add('is-on');
-        e.pool.style.transition = `left ${dur}s ease-out, top ${dur}s ease-out`;
-        e.pool.style.left = `${cx}px`;
-        e.pool.style.top = `${bottom}px`;
-        e.pool.classList.add('is-on');
-    }
-
-    shake(px, sec) {
-        const s = this.el.shake;
-        s.style.setProperty('--sa', px + 'px');
-        s.style.setProperty('--sd', sec + 's');
-        s.classList.remove('is-shake');
-        void s.offsetWidth;
-        s.classList.add('is-shake');
-    }
 }
 
-// 반전 문구: 받침 있으면 "서연이 아니라!", 없으면 "민수가 아니라!"
-function notThis(name) {
-    const code = name.charCodeAt(name.length - 1) - 0xac00;
-    if (code < 0 || code > 11171) return `${name}… 가 아니라!`;
-    return `${name}${code % 28 ? '이' : '가'} 아니라!`;
-}
-
-function card(name) {
-    const c = document.createElement('div');
-    c.className = 'aw-card';
-    c.textContent = name;
-    return c;
-}
+Object.assign(Stage.prototype, stageFx, stageOpen);

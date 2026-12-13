@@ -317,6 +317,25 @@
   animation-delay: var(--d, 0s);
 }
 
+/* 후보 소개: 처음엔 숨겨 두고 한 장씩 뒤집으며 등장. 끝나면 등장 애니메이션을 다시 돌리지 않게 고정 */
+.aw-card.is-intro {
+  opacity: 0;
+  animation: none;
+}
+
+.aw-card.is-intro.is-shown {
+  opacity: 1;
+  animation: aw-intro-flip 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+
+.aw-card.is-settled {
+  animation: none;
+}
+
+@keyframes aw-intro-flip {
+  from { transform: perspective(600px) rotateY(90deg) scale(0.7); opacity: 0; }
+}
+
 .aw-card.is-out {
   animation: aw-drop 0.55s cubic-bezier(0.5, 0, 0.75, 0) forwards;
   filter: grayscale(1) brightness(0.55);
@@ -687,7 +706,6 @@
   display: none;
 }
 
-
 /* 봉투 위 "2 / 3 · 다음은 대상" */
 .aw-env-step {
   position: absolute;
@@ -703,46 +721,6 @@
 
 .aw-env-step:empty {
   display: none;
-}
-
-/* 무대 시작 "오늘의 시상 순서" */
-.aw-order {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(86vw, 70vmin, 480px);
-  max-height: calc(100% - 9rem);
-  overflow-y: auto;
-  padding: 1.6rem 1.4rem 1.3rem;
-  border: 1px solid rgba(245, 196, 81, 0.55);
-  border-radius: 1rem;
-  background: rgba(10, 8, 16, 0.88);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
-  transform: translate(-50%, -50%);
-  z-index: 3;
-  animation: aw-rise 0.6s ease both;
-}
-
-.aw-order-title {
-  margin: 0 0 0.9rem;
-  color: var(--aw-gold);
-  font-family: "Nanum Myeongjo", serif;
-  font-size: clamp(1.3rem, 5vmin, 1.9rem);
-  font-weight: 800;
-  text-align: center;
-}
-
-.aw-order-list {
-  margin: 0 0 1.2rem;
-  padding-left: 1.6rem;
-  font-size: clamp(1rem, 3.4vmin, 1.35rem);
-  font-weight: 800;
-  line-height: 1.9;
-}
-
-.aw-order-list li::marker,
-.aw-order-list li.is-grand {
-  color: var(--aw-gold);
 }
 
 /* 폰 가로처럼 낮은 화면: 제목 띠를 위로 붙이고 카드 높이를 화면에 맞춤 */
@@ -795,4 +773,20 @@
     --ch: calc(100dvh - 8.4rem);
     --cw: calc((100dvh - 8.4rem) * 0.78);
   }
+}
+
+/* 공동 수상 결승: 4명 이상이면 작은 카드로 줄 바꿈 */
+.aw-final.is-group {
+  flex-wrap: wrap;
+  align-content: center;
+}
+
+.aw-final.is-group .aw-card {
+  --cw: min(28vw, 24vmin, 220px);
+  --ch: min(36vw, 30vmin, 280px);
+  --fs: clamp(1.1rem, 4.6vmin, 2.6rem);
+}
+
+.aw-reveal-name.is-multi {
+  font-size: clamp(2.2rem, calc(30vmin / var(--n, 2)), 7rem);
 }

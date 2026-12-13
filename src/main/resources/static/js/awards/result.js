@@ -40,14 +40,15 @@ export class Result {
             list.append(li);
         }
         $('aw-cert-block').hidden = !certs;
-        const single = !!certs && certs.length === 1;
+        // 상 하나면 결과표 대신 상장을 크게 (공동 수상이면 상장 여러 장)
+        const oneAward = !!certs && plan.rounds.length === 1;
+        const single = oneAward && certs.length === 1;
         $('aw-cert-all').hidden = single;
-        $('aw-part2').hidden = !(single && plan.rounds[0].grand);
-        // 상 하나면 결과표 대신 상장을 크게
-        $('aw-board').hidden = single;
-        $('aw-board-save').hidden = single;
-        $('aw-cert-title').hidden = single;
-        if (single) $('aw-result-title').textContent = `🏆 ${plan.rounds[0].item.name} — ${plan.rounds[0].winner}`;
+        $('aw-part2').hidden = !(oneAward && plan.rounds[0].grand);
+        $('aw-board').hidden = oneAward;
+        $('aw-board-save').hidden = oneAward;
+        $('aw-cert-title').hidden = oneAward;
+        if (oneAward) $('aw-result-title').textContent = `🏆 ${plan.rounds[0].item.name} — ${plan.rounds[0].winners.join('·')}`;
         const box = $('aw-certs');
         box.classList.toggle('is-single', single);
         box.replaceChildren();
@@ -73,7 +74,7 @@ export class Result {
     rows() {
         const rounds = this.plan.rounds.map((r) => ({
             label: r.item.name,
-            name: r.winner,
+            name: r.winners.join('·'),
             grand: r.grand,
             rank: r.item.rank || 0
         }));
@@ -107,7 +108,7 @@ export class Result {
         const top = this.rows()[0];
         const title = this.plan.mode === 'prize'
             ? `🎁 송년회 경품 추첨 1등은 ${top.name}!`
-            : `🏆 2026 ${top.label}${topic(top.label)} ${top.name}!`;
+            : `🏆 ${top.label}${topic(top.label)} ${top.name}!`;
         const desc = '너희 팀 송년회도 이걸로 해 봐 — 이름만 넣으면 두근두근 시상식';
         const url = `${PAGE_URL}?utm_source=kakao&utm_medium=share&utm_campaign=awards`;
         const og = document.querySelector('meta[property="og:image"]');

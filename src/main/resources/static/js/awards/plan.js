@@ -1,10 +1,10 @@
 /*
- * 시상 계획: 시작할 때 수상자·후보·연출 시간표를 전부 정함. 무대는 이 계획대로 연출만 함.
- * 중복 없이 줄 때 대상(마지막 상) 수상자를 먼저 따로 빼 둠 → 앞 상들에서 후보가 줄어도 마지막까지 2명이 남고,
- * 대상은 모두가 후보로 나와 끝까지 긴장이 유지됨
+ * 시상 계획: 시작할 때 후보·연출 시간표를 전부 정함. 무대는 이 계획대로 연출만 함.
+ * 시상식: 받을 사람(1명 또는 공동 수상 여러 명)은 사회자가 정함. 후보 = 받을 사람 + 랜덤(또는 직접 고른) 다른 참석자.
+ * 경품 추첨: 등수마다 인원 수만큼 남은 사람 중 랜덤
  */
 
-// elim: 탈락 간격(처음·중간·4명→3명, 초)과 전체 상한·하한
+// elim: 탈락 간격(처음·중간·마지막, 초)과 전체 상한·하한
 const ELIM_NORMAL = { first: 0.5, mid: 0.25, last: 0.9, budget: 5.6, min: 0 };
 const ELIM_SHORT = { first: 0.25, mid: 0.13, last: 0.45, budget: 2.8, min: 0 };
 const ELIM_SOLO = { first: 0.7, mid: 0.3, last: 1.1, budget: 8, min: 7 };
@@ -12,46 +12,88 @@ const TENSION = {
     short: { elim: ELIM_SHORT, final: 2.0, trio: 0.7, twist: 0 },
     normal: { elim: ELIM_NORMAL, final: 4.0, trio: 1.2, twist: 0.3 },
     grand: { elim: ELIM_NORMAL, final: 6.0, trio: 1.5, twist: 0.5 },
-    solo: { elim: ELIM_SOLO, final: 6.0, trio: 1.5, twist: 0.5 }   // 상 하나만 할 때 풀코스 (약 20초)
+    solo: { elim: ELIM_SOLO, final: 6.0, trio: 1.5, twist: 0.5 }   // 상 하나만 할 때 풀코스
 };
 const SHORT_GRAND_FINAL = 3.0;
-const MAX_STRETCH = 2.2;   // 사람이 적어도 탈락 간격을 이 배 넘게 늘이진 않음
+const MAX_STRETCH = 2.2;   // 탈락 간격을 이 배 넘게 늘이진 않음
+const MIN_STRETCH_OUT = 4;   // 떨어질 사람이 이보다 적으면 늘이지 않음 (한두 명을 질질 끌면 지루함)
 const HOP_FIRST = 0.12;
 const HOP_LAST = 0.78;
 
-// cfg: { mode: 'award'|'prize', people: [이름], items: [{name, sub, text, grand, rig(정해진 수상자, 시상식은 늘 있음)}], multi, tension }
+// 자동 후보 수: 기본 4명, 공동 수상이면 받을 사람 + 2, 참석자가 적으면 전원
+export function candidateCount(people, winners, setting) {
+    if (setting === 'all') return people;
+    const need = winners + (winners > 1 ? 2 : 1);
+    return Math.min(people, Math.max(Number(setting) || 4, need));
+}
+
+// cfg: { mode, people, tension, candCount, multi, items }
+//   시상식 item: { name, sub, text, grand, winners: [이름], cands: [이름] | null }
+//   경품 item:   { name, sub, rank, count, grand }
 export function buildPlan(cfg, rand = Math.random) {
     const people = cfg.people.slice();
-    const items = cfg.items;
-    const multi = cfg.multi || items.length > people.length;
-    const winners = multi ? pickWithRepeat(people, items, rand) : pickUnique(people, items, rand);
+    const solo = cfg.items.length === 1;
+    const rounds = cfg.mode === 'award'
+        ? cfg.items.map((item, i) => {
+            const winners = item.winners.filter((w) => people.includes(w));
+            const candidates = pickCandidates(people, winners, item.cands, cfg.candCount, rand);
+            return makeRound(i, item, !!item.grand, winners, candidates, cfg.tension, solo, true, rand);
+        })
+        : prizeRounds(cfg, people, solo, rand);
+    return { mode: cfg.mode, rounds };
+}
+
+// 후보: 직접 고른 게 있으면 그것(+받을 사람), 없으면 받을 사람 + 랜덤. 소개 순서는 섞음
+function pickCandidates(people, winners, custom, setting, rand) {
+    if (Array.isArray(custom) && custom.length) {
+        const set = new Set(winners.concat(custom.filter((p) => people.includes(p))));
+        return shuffle([...set], rand);
+    }
+    const k = candidateCount(people.length, winners.length, setting);
+    const others = shuffle(people.filter((p) => !winners.includes(p)), rand).slice(0, Math.max(0, k - winners.length));
+    return shuffle(winners.concat(others), rand);
+}
+
+// 낮은 등수부터. 뽑힌 사람은 다음 등수에서 빠짐(옵션으로 끌 수 있음)
+function prizeRounds(cfg, people, solo, rand) {
     const taken = new Set();
-    const rounds = items.map((item, i) => {
-        const last = i === items.length - 1;
-        const isGrand = cfg.mode === 'award' ? !!item.grand : last;
-        let candidates = people;
-        if (!multi && !(cfg.mode === 'award' && isGrand)) {
-            candidates = people.filter((p) => !taken.has(p) || p === winners[i]);
-        }
-        taken.add(winners[i]);
-        const level = levelOf(cfg.tension, isGrand, items.length === 1);
-        const finalists = pickFinalists(candidates, winners[i], rand);
-        const twist = finalists.length === 2 && rand() < level.twist;
-        return {
-            index: i,
-            item,
-            grand: isGrand,
-            winner: winners[i],
-            candidates,
-            finalists,
-            twist,
-            elimination: eliminationSchedule(candidates, finalists, level.elim, rand),
-            trioPause: level.trio,
-            hops: hopSchedule(level.final),
-            finalSeconds: level.final
-        };
+    return cfg.items.map((item, i) => {
+        let pool = cfg.multi ? people : people.filter((p) => !taken.has(p));
+        if (pool.length < item.count) pool = people;
+        const winners = shuffle(pool, rand).slice(0, item.count);
+        winners.forEach((w) => taken.add(w));
+        return makeRound(i, item, i === cfg.items.length - 1, winners, pool, cfg.tension, solo, false, rand);
     });
-    return { mode: cfg.mode, multi, rounds };
+}
+
+/*
+ * 한 상의 연출 계획.
+ * 1명 수상: 3명 남을 때까지 탈락 → 최후 3인 → 결승 2인(반전 있음)
+ * 공동 수상: 받을 사람 수 + 1 명 남을 때까지 탈락 → 마지막 1명이 빠지는 결승(반전 없음)
+ */
+function makeRound(index, item, grand, winners, candidates, tension, solo, intro, rand) {
+    const level = levelOf(tension, grand, solo);
+    const single = winners.length === 1;
+    const losers = shuffle(candidates.filter((p) => !winners.includes(p)), rand);
+    const finalists = losers.length ? winners.concat(losers[0]) : winners.slice();
+    const third = single && losers.length > 1 ? losers[1] : null;
+    const keepers = third ? finalists.concat(third) : finalists;
+    return {
+        index,
+        item,
+        grand,
+        winners,
+        winner: winners[0],
+        candidates,
+        finalists,
+        third,
+        intro,
+        twist: single && finalists.length === 2 && rand() < level.twist,
+        elimination: eliminationSchedule(candidates, keepers, level.elim, rand),
+        trioPause: level.trio,
+        hops: hopSchedule(level.final),
+        finalSeconds: level.final
+    };
 }
 
 function levelOf(tension, isGrand, solo) {
@@ -61,64 +103,15 @@ function levelOf(tension, isGrand, solo) {
     return TENSION.normal;
 }
 
-// 중복 없이: 1. 몰래 정한 사람 먼저 2. 대상 수상자 3. 나머지 상은 남은 사람에서
-function pickUnique(people, items, rand) {
-    const winners = new Array(items.length);
-    const used = new Set();
-    items.forEach((it, i) => {
-        if (it.rig && people.includes(it.rig)) {
-            winners[i] = it.rig;
-            used.add(it.rig);
-        }
-    });
-    const order = items.map((_, i) => i);
-    const grandAt = items.length - 1;
-    order.sort((a, b) => (b === grandAt) - (a === grandAt));
-    for (const i of order) {
-        if (winners[i]) continue;
-        const pool = people.filter((p) => !used.has(p));
-        winners[i] = pool.length ? pool[Math.floor(rand() * pool.length)] : people[Math.floor(rand() * people.length)];
-        used.add(winners[i]);
-    }
-    return winners;
-}
-
-// 여러 개 받기: 상이 사람보다 많으면 적게 받은 사람부터 고르게, 아니면 완전 랜덤
-function pickWithRepeat(people, items, rand) {
-    const count = new Map(people.map((p) => [p, 0]));
-    const balance = items.length > people.length;
-    return items.map((it) => {
-        let w = it.rig && people.includes(it.rig) ? it.rig : null;
-        if (!w) {
-            let pool = people;
-            if (balance) {
-                const min = Math.min(...count.values());
-                pool = people.filter((p) => count.get(p) === min);
-            }
-            w = pool[Math.floor(rand() * pool.length)];
-        }
-        count.set(w, count.get(w) + 1);
-        return w;
-    });
-}
-
-// 최후 3인: 수상자 + 랜덤 2명. 결승 2인: 수상자 + 그중 1명
-function pickFinalists(candidates, winner, rand) {
-    const others = shuffle(candidates.filter((p) => p !== winner), rand);
-    if (!others.length) return [winner];
-    return [winner, others[0]];
-}
-
 /*
- * 탈락 시간표 [{at: 초, names: [...]}]. 3명 남을 때까지.
- * 처음 두 번은 느리게, 중간은 빠르게(많으면 한 번에 여러 명), 4명→3명은 다시 늦춤. 하한이 있으면 전체를 늘임
+ * 탈락 시간표 [{at: 초, names: [...]}]. keepers 만 남을 때까지.
+ * 처음 두 번은 느리게, 중간은 빠르게(많으면 한 번에 여러 명), 마지막 한 명은 다시 늦춤. 하한이 있으면 전체를 늘임
  */
-function eliminationSchedule(candidates, finalists, el, rand) {
-    const trioOthers = shuffle(candidates.filter((p) => !finalists.includes(p)), rand);
-    const third = trioOthers.length ? trioOthers.pop() : null;
-    const out = trioOthers;   // A 장면에서 떨어질 사람 (최후 3인 빼고)
+function eliminationSchedule(candidates, keepers, el, rand) {
+    const out = shuffle(candidates.filter((p) => !keepers.includes(p)), rand);
     const ticks = [];
-    if (!out.length) return { ticks, third };
+    if (!out.length) return { ticks };
+    const total = out.length;
     const last = out.pop();
     let t = 0;
     let i = 0;
@@ -139,14 +132,14 @@ function eliminationSchedule(candidates, finalists, el, rand) {
     }
     t += el.last;
     ticks.push({ at: t, names: [last], slow: true });
-    if (t < el.min) {
+    if (t < el.min && total >= MIN_STRETCH_OUT) {
         const k = Math.min(MAX_STRETCH, el.min / t);
         ticks.forEach((tk) => { tk.at *= k; });
     }
-    return { ticks, third };
+    return { ticks };
 }
 
-// 결승 스포트라이트 왕복 간격(초). 처음 0.12초에서 룰렛처럼 점점 느려져 합이 total 이 되게
+// 결승 스포트라이트 이동 간격(초). 처음 0.12초에서 룰렛처럼 점점 느려져 합이 total 이 되게
 function hopSchedule(total) {
     let best = null;
     for (let k = 6; k <= 60; k++) {

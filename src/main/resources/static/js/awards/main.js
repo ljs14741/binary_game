@@ -21,12 +21,13 @@ const audio = new StageAudio();
 const setup = new Setup($('aw-setup'), window.AW_GRAND || { name: '올해의 대상', sub: '', text: '' }, window.AW_PACKS || [], showMsg);
 const stage = new Stage(audio, {
     onClose: backToSetup,
-    onCert: (r) => openCert(r.index),
+    onCert: (r) => openCert(firstCert[r.index]),
     onReveal: (r) => track('awards_reveal', { i: r.index + 1 })
 });
 const result = new Result(track, (i) => openCert(i));
 let lastConfig = null;
 let certs = null;
+let firstCert = [];
 let msgTimer = 0;
 
 function showMsg(text) {
@@ -65,15 +66,20 @@ $('aw-part2').addEventListener('click', () => {
 async function run(cfg) {
     const plan = buildPlan(cfg);
     track('awards_start', { pack: cfg.mode === 'award' ? cfg.pack : 'prize', people: cfg.people.length, awards: cfg.items.length, mode: cfg.part2 ? 'part2' : cfg.mode });
-    certs = cfg.mode === 'award' ? plan.rounds.map(certOf) : null;
+    // 상장은 받은 사람마다 한 장 (공동 수상이면 여러 장). firstCert[상 번호] = 그 상의 첫 상장
+    certs = cfg.mode === 'award' ? plan.rounds.flatMap((r) => r.winners.map((w) => certOf(r, w))) : null;
+    firstCert = [];
+    if (certs) plan.rounds.reduce((at, r) => { firstCert[r.index] = at; return at + r.winners.length; }, 0);
     stage.open();
     const allText = cfg.items.map((i) => i.name + i.sub + (i.text || '')).join('') + cfg.people.join('');
     await Promise.race([ensureFonts(allText), new Promise((r) => setTimeout(r, FONT_WAIT_MS))]);
     stage.plan = plan;
+    await stage.curtain();
+    if (stage.aborted) return;
     await stage.showOrder(plan);
     if (stage.aborted) return;
     for (const r of plan.rounds) {
-        const mini = certs ? makeCert(certs[r.index], 0.4) : null;
+        const mini = certs ? makeCert(certs[firstCert[r.index]], 0.4) : null;
         const res = await stage.playRound(r, plan.rounds.length, mini);
         if (res === 'abort') return;
     }
@@ -85,14 +91,14 @@ async function run(cfg) {
     $('aw-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function certOf(r) {
+function certOf(r, name) {
     const d = new Date();
     return {
         no: `2026-${String(r.index + 1).padStart(2, '0')}`,
         award: r.item.name,
         sub: r.item.sub,
         text: r.item.text,
-        name: r.winner,
+        name,
         date: `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`,
         grand: r.grand
     };

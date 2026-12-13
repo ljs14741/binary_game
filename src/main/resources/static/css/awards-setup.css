@@ -1,0 +1,355 @@
+/* 송년회 시상식 준비 화면의 상 줄: 받을 사람·후보·추천 칩·경품 줄·되돌리기 토스트 */
+
+/* 받을 사람 칩: 여러 명 고르면 공동 수상, 고른 칩만 금색 */
+.aw-pick-label {
+  margin: 1rem 0 0.55rem;
+  font-size: 1rem;
+  font-weight: 900;
+  text-align: center;
+}
+
+.aw-extra .aw-pick-label.is-done {
+  color: var(--aw-gold);
+}
+
+.aw-bounce {
+  display: inline-block;
+  animation: aw-bounce 0.9s ease-in-out infinite;
+}
+
+@keyframes aw-bounce {
+  50% { transform: translateY(5px); }
+}
+
+.aw-picks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.aw-pick {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.95rem;
+  border: 2px solid rgba(245, 196, 81, 0.45);
+  border-radius: 999px;
+  background: var(--bw-surface-strong);
+  color: var(--bw-text);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.aw-pick:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* 아직 안 고른 상: 누를 곳임을 은은하게 깜빡여 알림 */
+.aw-picks.is-waiting .aw-pick {
+  animation: aw-pick-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes aw-pick-pulse {
+  50% { border-color: #ffd66b; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(255, 214, 107, 0.25); }
+}
+
+.is-shake {
+  animation: aw-nudge 0.5s ease both;
+}
+
+@keyframes aw-nudge {
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+.aw-pick.is-on {
+  border-color: transparent;
+  background: linear-gradient(135deg, #ffe08a, #e0a12e);
+  color: #2a1700;
+  font-weight: 900;
+  box-shadow: 0 4px 14px rgba(224, 161, 46, 0.4);
+}
+
+.aw-hero .aw-pick {
+  border-color: rgba(58, 37, 4, 0.4);
+  background: rgba(255, 255, 255, 0.5);
+  color: #3a2504;
+}
+
+.aw-hero .aw-pick.is-on {
+  background: #2a1700;
+  color: #ffd66b;
+  box-shadow: 0 4px 14px rgba(42, 23, 0, 0.35);
+}
+
+.aw-pick-empty {
+  font-size: 0.88rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.aw-extras {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.aw-extras:empty {
+  display: none;
+}
+
+.aw-extra {
+  padding: 0.85rem;
+  border: 1px solid rgba(245, 196, 81, 0.35);
+  border-radius: 0.9rem;
+  background: var(--bw-surface-strong);
+}
+
+.aw-extra-top {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.5rem;
+}
+
+.aw-extra-top .aw-order-badge {
+  margin-right: auto;
+}
+
+.aw-order-badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(245, 196, 81, 0.16);
+  color: var(--aw-gold);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.aw-order-badge.is-last {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  background: #2a1700;
+  color: #ffd66b;
+}
+
+.aw-move {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--bw-border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--bw-text);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.aw-move:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.aw-extra-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.aw-extra .aw-row-name {
+  border: 1.5px solid rgba(245, 196, 81, 0.5);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.aw-extra-or {
+  margin: 0.7rem 0 0;
+  color: var(--bw-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.aw-suggest-chip.is-on {
+  border-style: solid;
+  background: rgba(245, 196, 81, 0.2);
+}
+
+.aw-suggest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.aw-suggest-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.aw-suggest-chip {
+  padding: 0.35rem 0.7rem;
+  border: 1px dashed rgba(245, 196, 81, 0.55);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bw-text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.aw-add {
+  align-self: center;
+  margin-top: -0.3rem;
+  border-style: dashed;
+  border-color: rgba(245, 196, 81, 0.6);
+}
+
+.aw-secret {
+  margin: 0;
+  text-align: center;
+}
+
+.aw-guide-list {
+  padding: 0 !important;
+  list-style: none;
+  line-height: 1.9;
+}
+
+
+.aw-pick-hint {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.aw-people-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.aw-clear {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--bw-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bw-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* 후보 줄 */
+.aw-cand-line {
+  margin: 0.8rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  opacity: 0.85;
+}
+
+.aw-cand-line .aw-link-btn {
+  margin: 0;
+  color: inherit;
+  font-weight: 800;
+}
+
+.aw-cand-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.aw-cand {
+  min-height: 2.4rem;
+  padding: 0 0.8rem;
+  border: 1.5px dashed rgba(127, 127, 127, 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.aw-cand.is-on {
+  border-style: solid;
+  border-color: rgba(245, 196, 81, 0.8);
+  background: rgba(245, 196, 81, 0.18);
+}
+
+.aw-cand.is-locked {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* 경품 줄: 이름 + 인원(− n명 +) */
+.aw-prize-row .aw-row-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.aw-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: none;
+}
+
+.aw-step-num {
+  min-width: 2.6rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.aw-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 1.2rem);
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem 0.7rem 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: #14181e;
+  color: #f3f1ec;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.aw-toast[hidden] {
+  display: none;
+}
+
+.aw-toast button {
+  min-height: 2.4rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: #ffd66b;
+  color: #2a1700;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
