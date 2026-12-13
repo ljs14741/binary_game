@@ -28,6 +28,7 @@ master 에 push → Jenkins `binaryworld-game` 잡이 `./gradlew clean build -x 
 | 소개·문의·개인정보 | `/about` 등 | binaryworld.kr 로 301 |
 
 ## 알아 둘 것
+- DB 설정은 `ddl-auto: validate`: 엔티티와 테이블이 다르면 **앱이 안 켜짐**. 테이블·칸을 바꾸려면 `src/main/resources/db/{날짜}_{내용}.sql` 을 만들어 **배포 전에 DB 에 먼저 실행** (코딩 표준 2.4)
 - 새 게임을 목록에 올리려면 `service/GameCatalog` 에 한 줄, `GameController` 에 주소 한 줄, 템플릿·CSS·JS 를 추가함
 - Phaser 가 두 버전 있음: `js/phaser.min.js`(3.80, 예전 게임 dodge·kimchi·mugunghwa·pinball·horserace) 와 `js/phaser-3.90.min.js`(rhythm·penguin). 올리려면 예전 게임 동작을 다시 확인해야 함
 - 모루디펜스 게임 빌드는 그림 라이선스 때문에 공개 저장소에 안 올림. 서버 `/srv/forgewall` 에 두고 Caddy 가 `/forgewall-play/` 로 서빙, 이 사이트는 iframe 으로 부름

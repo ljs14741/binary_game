@@ -42,7 +42,8 @@ spring:
   jpa:
     open-in-view: true
     hibernate:
-      ddl-auto: update
+      # 엔티티와 테이블이 다르면 앱이 안 켜짐. 테이블 변경은 src/main/resources/db/ 에 SQL 파일로 남기고 배포 전에 먼저 실행
+      ddl-auto: validate
       naming:
         physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
     show-sql: false
