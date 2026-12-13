@@ -44,25 +44,13 @@
       "keywords": [[#{rhythm.ld.keywords}]]
     }
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link id="bw-pretendard" rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-    <link rel="stylesheet" href="https://binaryworld.kr/common/header.css">
-    <link rel="stylesheet" href="https://binaryworld.kr/common/footer.css">
+    <th:block th:replace="~{fragments/head :: commonCss}"/>
     <link rel="stylesheet" href="https://binaryworld.kr/common/guestbook.css">
     <link id="theme-style" rel="stylesheet" th:href="@{/css/main-dark.css}">
     <script th:src="@{/js/theme.js}"></script>
     <link rel="stylesheet" th:href="@{/css/rhythm.css}">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6890085609044109"
-            crossorigin="anonymous"></script>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0TSFJBQ41N"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-0TSFJBQ41N');
-    </script>
+    <th:block th:replace="~{fragments/head :: adsense}"/>
+    <th:block th:replace="~{fragments/head :: ga}"/>
     <!--/*
       게임 소스(/js/rhythm/)는 빌드 없이 ES 모듈 그대로 서빙한다.
       소스의 `import Phaser from 'phaser'` 는 아래 import map 이 phaser-shim.js 로 보내고,

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+
+<!--/*
+  게임 페이지 <head> 공용 조각. 광고·GA·폰트·공용 CSS 를 여기 한 곳에서 고침
+  페이지마다 다른 제목·설명·og 태그·파비콘·구조화 데이터는 각 페이지에 그대로 둠
+  쓰는 순서: commonCss → (페이지 전용 CSS·테마) → adsense → ga
+    <th:block th:replace="~{fragments/head :: commonCss}"/>
+*/-->
+
+<th:block th:fragment="commonCss">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link id="bw-pretendard" rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet" href="https://binaryworld.kr/common/header.css">
+    <link rel="stylesheet" href="https://binaryworld.kr/common/footer.css">
+</th:block>
+
+<th:block th:fragment="adsense">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6890085609044109"
+            crossorigin="anonymous"></script>
+</th:block>
+
+<th:block th:fragment="ga">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0TSFJBQ41N"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0TSFJBQ41N');
+    </script>
+</th:block>
+
+</head>
+</html>
