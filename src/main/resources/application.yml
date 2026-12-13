@@ -45,9 +45,8 @@ spring:
       ddl-auto: update
       naming:
         physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
-    show-sql: true
+    show-sql: false
     properties:
-      hibernate.format_sql: true
       dialect: org.hibernate.dialect.MySQL8InnoDBDialect
 
     resources:
@@ -73,8 +72,3 @@ forgewall:
 file:
 #  upload-dir: C:/workspace/uploads/
   upload-dir: /home/uploads/
-
-logging:
-  level:
-    org.hibernate.SQL: debug
-    org.springframework.security: DEBUG
