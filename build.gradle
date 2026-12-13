@@ -1,8 +1,8 @@
 plugins {
     id 'java'
     id 'war'
-    id 'org.springframework.boot' version '3.2.5'
-    id 'io.spring.dependency-management' version '1.1.4'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'com.example'
@@ -41,7 +41,7 @@ dependencies {
     implementation 'com.mysql:mysql-connector-j'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 
-    implementation 'org.apache.httpcomponents.client5:httpclient5:5.1.4'
+    implementation 'org.apache.httpcomponents.client5:httpclient5'
     implementation 'org.apache.httpcomponents:httpcore'
     implementation 'org.apache.tomcat.embed:tomcat-embed-jasper'
     implementation 'com.google.code.gson:gson:2.9.0'

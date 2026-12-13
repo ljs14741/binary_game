@@ -50,7 +50,7 @@
     <link id="theme-style" rel="stylesheet" th:href="@{/css/main-dark.css}">
     <script th:src="@{/js/theme.js}"></script>
     <!-- 목록 화면 디자인 (공용 장난감·기울기는 서비스 공용 파일, 로컬 확인 땐 BW_COMMON 으로 주소를 바꿀 수 있음) -->
-    <link rel="stylesheet" th:href="${@environment.getProperty('bw.common', 'https://binaryworld.kr')} + '/common/service.css'" href="https://binaryworld.kr/common/service.css">
+    <link rel="stylesheet" th:href="${bwCommon} + '/common/service.css'" href="https://binaryworld.kr/common/service.css">
     <link rel="stylesheet" th:href="@{/css/portal.css}">
 
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6890085609044109"
@@ -194,7 +194,7 @@
 
 <footer id="global-footer" aria-label="Binary World 푸터"></footer>
 
-<script th:src="${@environment.getProperty('bw.common', 'https://binaryworld.kr')} + '/common/service.js'" src="https://binaryworld.kr/common/service.js" defer></script>
+<script th:src="${bwCommon} + '/common/service.js'" src="https://binaryworld.kr/common/service.js" defer></script>
 <script src="https://binaryworld.kr/common/header.js" defer></script>
 <script src="https://binaryworld.kr/common/footer.js" defer></script>
 <script src="https://binaryworld.kr/common/guestbook.js" defer></script>
