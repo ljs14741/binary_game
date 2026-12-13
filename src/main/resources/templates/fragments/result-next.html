@@ -18,6 +18,7 @@
     result_restart 같은 참가자로 다시 클릭 {game}
     result_send    결과 보내기 클릭 {game, method: kakao·share·copy}
     result_rec_click 추천 게임 클릭 {game, to}
+    모든 이벤트에 rec: on·off (추천 줄 A/B, 브라우저마다 반반 고정 localStorage bw_rec_ab). GA 에서 보려면 맞춤 측정기준 rec·method·to 등록 필요
 */-->
 <div class="bw-result-next" th:fragment="resultNext(restartSel, textSel)"
      th:attr="data-restart=${restartSel},data-text=${textSel},data-game=${currentGame != null ? currentGame.path.substring(1) : ''},data-lang=${lang}">
@@ -70,6 +71,10 @@
             text-underline-offset: 3px;
         }
 
+        .bw-result-next .bw-rn-rec[hidden] {
+            display: none;
+        }
+
         .bw-result-next .bw-rn-rec b {
             font-weight: 800;
         }
@@ -108,7 +113,20 @@
         var card = root.parentElement;
         var restart = document.querySelector(root.getAttribute('data-restart') || '');
 
+        // 추천 줄 A/B: 브라우저마다 반은 추천 줄을 안 보여 줌 (on/off 를 모든 이벤트에 붙여 재시작 비율을 바로 비교)
+        // 사장 걱정 "추천이 한 판 더를 방해하나" 를 같은 기간 두 무리로 판정하려는 것. 판정 끝나면 이 부분 지우고 한쪽으로 고정
+        var recEl = root.querySelector('.bw-rn-rec');
+        var recArm = '';
+        if (recEl) {
+            try { recArm = localStorage.getItem('bw_rec_ab') || ''; } catch (e) { }
+            if (recArm !== 'on' && recArm !== 'off') {
+                recArm = Math.random() < 0.5 ? 'on' : 'off';
+                try { localStorage.setItem('bw_rec_ab', recArm); } catch (e) { }
+            }
+            if (recArm === 'off') recEl.hidden = true;
+        }
         function track(name, params) {
+            if (recArm) params.rec = recArm;
             if (typeof window.gtag === 'function') window.gtag('event', name, params);
         }
 
@@ -215,8 +233,7 @@
             copyResult(text);
         });
 
-        var rec = root.querySelector('[data-rn="rec"], .bw-rn-rec');
-        if (rec) rec.addEventListener('click', function () { track('result_rec_click', { game: game, to: rec.getAttribute('data-to') }); });
+        if (recEl) recEl.addEventListener('click', function () { track('result_rec_click', { game: game, to: recEl.getAttribute('data-to') }); });
     })();
     </script>
 </div>
