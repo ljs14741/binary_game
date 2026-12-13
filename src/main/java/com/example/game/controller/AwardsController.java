@@ -16,7 +16,6 @@ public class AwardsController {
     public String awards(Model model) {
         model.addAttribute("grand", AwardPack.GRAND);
         model.addAttribute("packs", AwardPack.PACKS);
-        model.addAttribute("recommended", AwardPack.recommended());
         return "game/awards";
     }
 }

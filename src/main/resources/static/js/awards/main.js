@@ -68,6 +68,9 @@ async function run(cfg) {
     stage.open();
     const allText = cfg.items.map((i) => i.name + i.sub + (i.text || '')).join('') + cfg.people.join('') + cfg.team;
     await Promise.race([ensureFonts(allText), new Promise((r) => setTimeout(r, FONT_WAIT_MS))]);
+    stage.plan = plan;
+    await stage.showOrder(plan);
+    if (stage.aborted) return;
     for (const r of plan.rounds) {
         const mini = certs ? makeCert(certs[r.index], 0.4) : null;
         const res = await stage.playRound(r, plan.rounds.length, mini);

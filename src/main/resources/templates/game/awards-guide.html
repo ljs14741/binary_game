@@ -1,52 +1,15 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head>
-<!--/* 송년회 시상식(awards.html) 아래 설명글과 FAQ 구조화 데이터. 검색에 걸리라고 서버에서 그림. 질문을 고치면 두 곳 다 */-->
-<script type="application/ld+json" th:fragment="faqLd">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "송년회 게임으로 시상식을 어떻게 진행하나요?",
-      "acceptedAnswer": { "@type": "Answer", "text": "참석자 이름과 상을 고르고 시작을 누르면 됩니다. 사회자가 폰을 들고 화면 아래 대사를 읽어 주거나, TV에 화면을 띄워 전체화면으로 진행하세요. 상마다 두구두구 버튼만 누르면 나머지는 자동입니다." }
-    },
-    {
-      "@type": "Question",
-      "name": "수상자를 미리 정할 수 있나요?",
-      "acceptedAnswer": { "@type": "Answer", "text": "옵션의 몰래 정하기에서 상마다 수상자를 고를 수 있습니다. 화면 연출은 랜덤일 때와 똑같아서 아무도 모릅니다. 대상은 진짜 MVP 에게 주고 싶을 때 쓰세요." }
-    },
-    {
-      "@type": "Question",
-      "name": "경품 추첨 프로그램으로도 쓸 수 있나요?",
-      "acceptedAnswer": { "@type": "Answer", "text": "경품 추첨 탭에서 경품을 등수대로 적으면 낮은 등수부터 뽑고 1등을 마지막에 발표합니다. 한 번 당첨된 사람은 다음 추첨에서 빠집니다. 이름과 결과는 서버에 저장되지 않습니다." }
-    }
-  ]
-}
-</script>
-</head>
 <body>
-<section class="aw-guide" th:fragment="guide" aria-label="송년회 시상식 안내">
-    <h2>송년회 시상식 진행하는 법 (3단계)</h2>
-    <ol>
-        <li><strong>참석자 이름을 적습니다.</strong> 띄어쓰기·쉼표·줄바꿈으로 구분하고, 단톡방 참여자 목록을 그대로 붙여 넣어도 됩니다. 2명부터 30명까지 됩니다.</li>
-        <li><strong>올해의 대상 발표하기를 누릅니다.</strong> 상을 더 하고 싶으면 '다른 상도 같이 발표하기'에서 회사·친구·가족 상을 고르세요. 대상은 늘 마지막입니다.</li>
-        <li><strong>두근두근 시상식!</strong> 사회자가 두구두구를 누르면 후보가 하나씩 떨어지고, 마지막 두 명 대결 끝에 수상자가 발표됩니다. 끝나면 이름 박힌 상장 이미지를 저장하고 단톡방에 보낼 수 있습니다.</li>
-    </ol>
-
-    <h2>추천 상 이름</h2>
-    <ul>
-        <li th:each="a : ${recommended}"><strong th:text="${a.name}">올해의 대상</strong> <span th:text="'— ' + ${a.sub}">— 2026 우리의 MVP</span></li>
+<!--/* 송년회 시상식(awards.html) 아래 짧은 설명글. 검색에 걸리라고 서버에서 그림 */-->
+<section class="aw-guide" th:fragment="guide" aria-label="송년회 게임 안내">
+    <h2>송년회 게임 · 회식 게임, 이렇게 써요</h2>
+    <ul class="aw-guide-list">
+        <li><strong>시상식과 경품 추첨</strong>을 한 화면에서 하는 송년회 게임입니다.</li>
+        <li><strong>시상식</strong>: 사회자가 받을 사람을 정하면, TV 시상식처럼 후보가 하나씩 떨어지며 두근두근 발표하고 이름 박힌 상장이 나옵니다.</li>
+        <li><strong>경품 추첨</strong>: 완전 랜덤, 낮은 등수부터 뽑고 1등이 마지막입니다.</li>
+        <li><strong>TV에 띄워 전체화면으로</strong>, 설치 없이 무료입니다.</li>
     </ul>
-
-    <h2>자주 묻는 질문</h2>
-    <h3>송년회 게임으로 시상식을 어떻게 진행하나요?</h3>
-    <p>참석자 이름과 상을 고르고 시작을 누르면 됩니다. 사회자가 폰을 들고 화면 아래 대사를 읽어 주거나, TV에 화면을 띄워 전체화면으로 진행하세요. 상마다 두구두구 버튼만 누르면 나머지는 자동입니다.</p>
-    <h3>수상자를 미리 정할 수 있나요?</h3>
-    <p>옵션의 몰래 정하기에서 상마다 수상자를 고를 수 있습니다. 화면 연출은 랜덤일 때와 똑같아서 아무도 모릅니다. 대상은 진짜 MVP 에게 주고 싶을 때 쓰세요.</p>
-    <h3>경품 추첨 프로그램으로도 쓸 수 있나요?</h3>
-    <p>경품 추첨 탭에서 경품을 등수대로 적으면 낮은 등수부터 뽑고 1등을 마지막에 발표합니다. 한 번 당첨된 사람은 다음 추첨에서 빠집니다. 이름과 결과는 서버에 저장되지 않습니다.</p>
 </section>
 </body>
 </html>

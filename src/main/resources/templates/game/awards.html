@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <meta name="description" content="참석자 이름만 넣으면 후보가 하나씩 떨어지는 TV 시상식처럼. 송년회 상 이름 추천·상장 문구·경품 추첨 프로그램까지, 설치 없이 무료">
+    <meta name="description" content="수상자는 사회자가 정하고, 발표는 TV 시상식처럼 후보가 하나씩 떨어지며 두근두근. 경품 추첨은 랜덤으로. 상 이름 추천·상장 문구까지 설치 없이 무료">
     <meta name="keywords" content="송년회 게임, 회식 게임, 경품 추첨 프로그램, 송년회 경품 추첨, 송년회 시상식, 송년회 상 이름, 상장 문구, 상장 만들기, 연말 시상식, 랜덤 추첨, Binary World">
     <meta name="robots" content="index, follow">
     <meta name="author" content="Binary World">
@@ -34,7 +34,7 @@
       "name": "송년회 게임 올해의 상",
       "alternateName": ["송년회 시상식", "회식 게임", "경품 추첨 프로그램", "상장 만들기"],
       "url": [[${canonicalUrl}]],
-      "description": "참석자 이름만 넣으면 후보가 하나씩 떨어지는 TV 시상식처럼 수상자를 발표하는 송년회 게임. 상장 이미지와 경품 추첨까지 무료.",
+      "description": "사회자가 정한 수상자를 TV 시상식처럼 후보가 하나씩 떨어지며 발표하는 송년회 게임. 상장 이미지와 랜덤 경품 추첨까지 무료.",
       "applicationCategory": "GameApplication",
       "operatingSystem": "Web",
       "inLanguage": "ko",
@@ -42,7 +42,6 @@
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
     }
     </script>
-    <th:block th:replace="~{game/awards-guide :: faqLd}"/>
 
     <th:block th:replace="~{fragments/head :: commonCss}"/>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Myeongjo:wght@400;700;800&display=swap">
@@ -64,7 +63,7 @@
     </div>
 
     <h1 class="game-title">송년회 게임 – 두근두근 시상식 &amp; 경품 추첨</h1>
-    <p class="game-desc">참석자 이름만 넣으면 TV 시상식처럼 후보가 하나씩 떨어지는 <strong>송년회 게임</strong>입니다. 회식 게임으로 상을 나눠 주고, <strong>경품 추첨 프로그램</strong>으로도 쓰세요. 끝나면 수상자마다 이름 박힌 상장 이미지가 나옵니다.</p>
+    <p class="game-desc">사회자가 정한 수상자를 TV 시상식처럼 두근두근 발표하는 <strong>송년회 게임</strong>입니다. 후보가 하나씩 떨어지고 마지막 두 명 대결 끝에 발표! 회식 게임으로 상을 나눠 주고, 랜덤 <strong>경품 추첨 프로그램</strong>으로도 쓰세요. 수상자마다 이름 박힌 상장 이미지가 나옵니다.</p>
 
     <section class="aw-setup" id="aw-setup" aria-label="시상식 준비">
         <div class="aw-tabs" role="group" aria-label="무엇을 할까요">
@@ -72,7 +71,21 @@
             <button type="button" data-mode="prize" aria-pressed="false">🎁 경품 추첨</button>
         </div>
 
+        <p class="aw-steps" id="aw-steps">① 이름 적기 → ② 받을 사람 고르기 → ③ 두근두근 발표와 상장</p>
+
+        <div class="aw-field">
+            <label for="aw-people">참석자 <small id="aw-people-count">0명</small></label>
+            <textarea class="aw-input aw-people" id="aw-people" rows="2" maxlength="600" placeholder="민수 지영 현우 서연 — 띄어쓰기·쉼표·줄바꿈으로 구분" autocomplete="off"></textarea>
+            <div class="aw-chips" id="aw-chips" aria-live="polite"></div>
+            <p class="aw-note" id="aw-people-note"></p>
+            <button type="button" class="aw-link-btn" id="aw-sample">예시로 채워 보기</button>
+        </div>
+
+        <div class="aw-extras" id="aw-extras"></div>
+        <button type="button" class="aw-btn-sm aw-add" id="aw-award-add">+ 상 추가</button>
+
         <div class="aw-hero" id="aw-hero">
+            <span class="aw-order-badge is-last" id="aw-hero-badge" hidden>🏆 마지막 발표</span>
             <div class="aw-hero-view" id="aw-hero-view">
                 <span class="aw-hero-icon" aria-hidden="true">🏆</span>
                 <p class="aw-hero-name" id="aw-hero-name" th:text="${grand.name}">올해의 대상</p>
@@ -84,17 +97,11 @@
                 <input class="aw-input" id="aw-hero-sub-input" type="text" maxlength="30" aria-label="대상 부제" autocomplete="off">
                 <button type="button" class="aw-btn-sm" id="aw-hero-done">다 고침</button>
             </div>
-            <p class="aw-hero-done" id="aw-hero-part2" hidden>대상은 1부에서 발표했어요 · <button type="button" class="aw-link-btn" id="aw-hero-include">대상도 다시 포함</button></p>
+            <div class="aw-pick-label">받을 사람</div>
+            <div class="aw-picks" id="aw-hero-picks" role="group" aria-label="대상 받을 사람"></div>
         </div>
-        <p class="aw-steps" id="aw-steps">① 이름 적기 → ② 발표 누르기 → ③ 두근두근 시상식과 상장</p>
+        <p class="aw-note" id="aw-hero-part2" hidden>대상은 1부에서 발표했어요 · <button type="button" class="aw-link-btn" id="aw-hero-include">대상도 다시 포함</button></p>
 
-        <div class="aw-field">
-            <label for="aw-people">참석자 <small id="aw-people-count">0명</small></label>
-            <textarea class="aw-input aw-people" id="aw-people" rows="2" maxlength="600" placeholder="민수 지영 현우 서연 — 띄어쓰기·쉼표·줄바꿈으로 구분" autocomplete="off"></textarea>
-            <div class="aw-chips" id="aw-chips" aria-live="polite"></div>
-            <p class="aw-note" id="aw-people-note"></p>
-            <button type="button" class="aw-link-btn" id="aw-sample">예시로 채워 보기</button>
-        </div>
 
         <div class="aw-field" id="aw-prize-block" hidden>
             <div class="aw-label">경품 <small>아래 등수부터 뽑고 1등이 마지막</small></div>
@@ -102,20 +109,9 @@
             <button type="button" class="aw-link-btn" id="aw-prize-add">+ 경품 추가</button>
         </div>
 
+        <p class="aw-note aw-secret" id="aw-secret">🤫 받을 사람은 발표 전까지 화면에 안 나와요. TV 연결은 준비가 끝난 뒤에</p>
         <p class="aw-msg" id="aw-setup-msg" role="alert"></p>
-        <button type="button" class="aw-start" id="aw-start">🏆 올해의 대상 발표하기</button>
-
-        <details class="aw-options" id="aw-more-awards">
-            <summary>+ 다른 상도 같이 발표하기 (선택)</summary>
-            <div class="aw-options-body">
-                <p class="aw-note">고른 상을 먼저 발표하고, 대상은 늘 마지막이에요 <span id="aw-award-count"></span></p>
-                <div class="aw-tabs is-small" id="aw-packs" role="group" aria-label="상 묶음">
-                    <button type="button" th:each="p : ${packs}" th:attr="data-pack=${p.key}" th:text="${p.label}" aria-pressed="false">회사</button>
-                </div>
-                <div class="aw-list" id="aw-award-list"></div>
-                <button type="button" class="aw-link-btn" id="aw-award-add">+ 직접 만들기</button>
-            </div>
-        </details>
+        <button type="button" class="aw-start" id="aw-start">🎤 시상식 시작</button>
 
         <details class="aw-options">
             <summary>⚙️ 더 꾸미기</summary>
@@ -132,11 +128,7 @@
                         <button type="button" data-tension="long" aria-pressed="false">길게</button>
                     </div>
                 </div>
-                <label class="aw-switch"><span id="aw-multi-label">한 사람이 상 여러 개 받기</span><input type="checkbox" id="aw-multi"></label>
-                <div id="aw-rig-wrap">
-                    <div class="aw-sublabel">몰래 정하기 <small>화면 연출은 똑같아요</small></div>
-                    <div class="aw-list is-short" id="aw-rig-list"></div>
-                </div>
+                <label class="aw-switch" id="aw-multi-wrap"><span>당첨된 사람도 다음 추첨에 또 나오기</span><input type="checkbox" id="aw-multi"></label>
             </div>
         </details>
     </section>
@@ -191,11 +183,17 @@
             <div class="aw-pool" id="aw-pool"></div>
             <div class="aw-strip" id="aw-strip"><b id="aw-strip-name"></b><span id="aw-strip-sub"></span></div>
             <div class="aw-envelope" id="aw-envelope" hidden>
+                <p class="aw-env-step" id="aw-env-step"></p>
                 <div class="aw-seal">★</div>
                 <p class="aw-env-kicker" id="aw-env-kicker">다음 상은</p>
                 <p class="aw-env-name" id="aw-env-name"></p>
                 <p class="aw-env-sub" id="aw-env-sub"></p>
                 <button type="button" class="aw-drum" id="aw-drum">🥁 두구두구 ▶</button>
+            </div>
+            <div class="aw-order" id="aw-order" hidden>
+                <p class="aw-order-title" id="aw-order-title">오늘의 시상 순서</p>
+                <ol class="aw-order-list" id="aw-order-list"></ol>
+                <button type="button" class="aw-drum" id="aw-order-go">첫 번째 상 발표 ▶</button>
             </div>
             <div class="aw-grid" id="aw-grid"></div>
             <div class="aw-final" id="aw-final"></div>

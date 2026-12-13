@@ -17,7 +17,8 @@ export class Stage {
             env: $('aw-envelope'), envKicker: $('aw-env-kicker'), envName: $('aw-env-name'), envSub: $('aw-env-sub'), drum: $('aw-drum'),
             strip: $('aw-strip'), stripName: $('aw-strip-name'), stripSub: $('aw-strip-sub'), beam: $('aw-beam'), pool: $('aw-pool'),
             twist: $('aw-twist'), tear: $('aw-tear'), reveal: $('aw-reveal'), rvKicker: $('aw-reveal-kicker'), rvName: $('aw-reveal-name'),
-            rvSub: $('aw-reveal-sub'), mini: $('aw-mini'), next: $('aw-next'), certBtn: $('aw-cert-view'),
+            rvSub: $('aw-reveal-sub'), mini: $('aw-mini'), envStep: $('aw-env-step'),
+            order: $('aw-order'), orderTitle: $('aw-order-title'), orderList: $('aw-order-list'), orderGo: $('aw-order-go'), next: $('aw-next'), certBtn: $('aw-cert-view'),
             flash: $('aw-flash'), host: $('aw-host'), progress: $('aw-progress'), sound: $('aw-sound'), full: $('aw-full'), close: $('aw-close')
         };
         this.confetti = new Confetti($('aw-confetti'));
@@ -127,6 +128,30 @@ export class Stage {
         });
     }
 
+    // 상이 둘 이상이면 무대 시작에 "오늘의 시상 순서" (상 이름만, 받을 사람은 안 나옴)
+    showOrder(plan) {
+        const e = this.el;
+        const rounds = plan.rounds;
+        if (rounds.length < 2) return Promise.resolve();
+        this.reset();
+        const prize = plan.mode === 'prize';
+        e.progress.textContent = '';
+        e.orderTitle.textContent = prize ? '오늘의 추첨 순서' : '오늘의 시상 순서';
+        e.orderList.replaceChildren(...rounds.map((r) => {
+            const li = document.createElement('li');
+            li.textContent = r.item.name;
+            if (r.grand) li.className = 'is-grand';
+            return li;
+        }));
+        e.orderGo.textContent = prize ? '첫 번째 추첨 ▶' : '첫 번째 상 발표 ▶';
+        this.host(prize ? `오늘 경품은 모두 ${rounds.length}개입니다!` : `오늘 시상은 모두 ${rounds.length}개입니다!`);
+        e.order.hidden = false;
+        return new Promise((res) => {
+            e.orderGo.onclick = () => { e.orderGo.onclick = null; this.audio.unlock(); e.order.hidden = true; res(); };
+            this.waiters.add(res);
+        });
+    }
+
     reset() {
         const e = this.el;
         this.audio.stopAll();
@@ -143,6 +168,7 @@ export class Stage {
         e.twist.hidden = true;
         e.tear.hidden = true;
         e.reveal.hidden = true;
+        e.order.hidden = true;
         e.mini.replaceChildren();
         this.waiters.clear();
         this.cards = new Map();
@@ -159,7 +185,9 @@ export class Stage {
         const solo = total === 1;
         e.envKicker.textContent = prize ? `${r.item.rank}등 경품` : solo ? '2026 송년회 시상식' : r.grand ? '대망의 마지막 상' : r.index === 0 ? '첫 번째 상' : '다음 상은';
         e.envName.textContent = prize ? r.item.sub : r.item.name;
-        e.envSub.textContent = prize ? `${r.item.rank}등` : r.item.sub ? `"${r.item.sub}"` : '';
+        e.envSub.textContent = prize ? `${r.item.rank}등` : r.item.sub ? (r.item.sub.startsWith('"') ? r.item.sub : `"${r.item.sub}"`) : '';
+        const next = this.plan && this.plan.rounds[r.index + 1];
+        e.envStep.textContent = solo ? '' : `${r.index + 1} / ${total} · ${next ? `다음은 ${next.item.rank ? next.item.rank + '등' : next.item.name}` : '마지막 순서'}`;
         if (prize) this.host(r.grand ? `대망의 1등, ${r.item.sub}! 숨 한번 고르시고…` : `${r.item.rank}등 ${r.item.sub} 추첨! 과연 누구에게?`);
         else if (r.grand && solo) this.host(`지금부터 ${r.item.name}을 발표하겠습니다. 모두 숨 한번 고르시고…`);
         else if (r.grand) this.host(`드디어 마지막, ${r.item.name}입니다. 숨 한번 고르시고…`);

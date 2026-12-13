@@ -19,7 +19,7 @@ const MAX_STRETCH = 2.2;   // 사람이 적어도 탈락 간격을 이 배 넘�
 const HOP_FIRST = 0.12;
 const HOP_LAST = 0.78;
 
-// cfg: { mode: 'award'|'prize', people: [이름], items: [{name, sub, text, grand, rig}], multi, tension }
+// cfg: { mode: 'award'|'prize', people: [이름], items: [{name, sub, text, grand, rig(정해진 수상자, 시상식은 늘 있음)}], multi, tension }
 export function buildPlan(cfg, rand = Math.random) {
     const people = cfg.people.slice();
     const items = cfg.items;

@@ -1,11 +1,10 @@
 package com.example.game.service;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
- * 송년회 시상식(/awards) 상 목록. 화면 아래 "상 이름 아이디어" 글과 시상식 JS 가 같이 씀.
- * 대상은 묶음 밖 하나(첫 화면은 대상 발표만). 묶음 상은 "다른 상도 같이" 에서 고름.
+ * 송년회 시상식(/awards) 상 목록. 준비 화면의 대상 카드와 '+ 상 추가' 추천 칩이 씀.
+ * 대상은 묶음 밖 하나. 수상자는 사회자가 고름.
  * 원칙: 회사 묶음은 팀장 앞에서 읽어도 괜찮게(칭찬 + 귀여운 놀림), 외모·몸무게·나이·월급·성별 소재 금지.
  * 문구는 상장에서 "위 사람은 {문구} 이 상장을 수여합니다." 로 이어짐
  */
@@ -55,14 +54,4 @@ public final class AwardPack {
                     new Award("가족 단톡방 이모티콘상", "답장은 이모티콘으로", "정성 가득한 이모티콘으로 가족 단톡방을 늘 화사하게 만들었기에")
             ))
     );
-
-    /** 설명글 "추천 상 이름" 에 보여 줄 상 (대상 다음에) */
-    public static final List<String> RECOMMENDED = List.of("올해의 분위기 메이커", "올해의 해결사", "올해의 멘토상", "칭찬 요정상", "2027 승진 예감상");
-
-    /** 설명글 추천 상: 대상 + RECOMMENDED */
-    public static List<Award> recommended() {
-        List<Award> company = PACKS.get(0).awards();
-        return Stream.concat(Stream.of(GRAND),
-                RECOMMENDED.stream().map(n -> company.stream().filter(a -> a.name().equals(n)).findFirst().orElseThrow())).toList();
-    }
 }

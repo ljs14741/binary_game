@@ -1,14 +1,14 @@
 /*
- * 준비 화면. 첫 화면은 "대상 하나 발표" 만: 대상 카드 + 참석자 글상자 하나 + 큰 버튼.
- * 다른 상·모임 이름·긴장감·몰래 정하기는 접힌 칸. 설정은 localStorage 에 저장해 다음에 그대로.
- * 사용자 입력은 전부 textContent·value 로만 넣음 (innerHTML 금지)
+ * 준비 화면. 시상식은 랜덤이 아님: 사회자가 상마다 받을 사람을 고르고, 무대는 그 사람을 두근두근 발표만 함.
+ * 참석자 글상자 → 상 목록(발표 순서대로, '+ 상 추가'·▲▼) → 맨 아래 대상 카드에서 받을 사람. 랜덤은 경품 추첨 탭만.
+ * 설정은 localStorage 에 저장해 다음에 그대로. 사용자 입력은 전부 textContent·value 로만 넣음 (innerHTML 금지)
  */
 
-const STORE_KEY = 'bw_awards_v2';
+const STORE_KEY = 'bw_awards_v3';
 const MAX_PEOPLE = 30;
 const MAX_NAME = 10;
 const MAX_AWARD = 20;
-const MAX_SUB = 30;
+const MAX_EXTRAS = 29;
 const MAX_PRIZE = 25;
 const SAMPLE = '민수 지영 현우 서연 준호 하은 도윤 수빈';
 const DEFAULT_PRIZES = ['백화점 상품권', '치킨 기프티콘', '커피 기프티콘'];
@@ -31,17 +31,13 @@ export class Setup {
 
     // ── 저장
     load() {
-        const base = { mode: 'award', team: '', text: '', grandName: this.grand.name, grandSub: this.grand.sub, pack: 'company', lists: {}, prizes: DEFAULT_PRIZES.slice(), multi: false, tension: 'normal', rigs: {} };
+        const base = { mode: 'award', team: '', text: '', grandName: this.grand.name, grandSub: this.grand.sub, grandWinner: '', extras: [], pack: 'company', prizes: DEFAULT_PRIZES.slice(), multi: false, tension: 'normal' };
         try {
             const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
             if (saved && typeof saved === 'object') Object.assign(base, saved);
         } catch (e) { }
         base.text = String(base.text || '').slice(0, 600);
-        for (const p of this.packs) {
-            if (!Array.isArray(base.lists[p.key])) {
-                base.lists[p.key] = p.awards.map((a, i) => ({ id: p.key + i, name: a.name, sub: a.sub, text: a.text, on: false }));
-            }
-        }
+        if (!Array.isArray(base.extras)) base.extras = [];
         if (!this.packs.some((p) => p.key === base.pack)) base.pack = this.packs[0].key;
         return base;
     }
@@ -71,8 +67,7 @@ export class Setup {
         $('aw-hero-edit').addEventListener('click', () => this.editHero(true));
         $('aw-hero-done').addEventListener('click', () => this.editHero(false));
         $('aw-hero-include').addEventListener('click', () => { this.part2 = false; this.render(); });
-        $('aw-packs').querySelectorAll('[data-pack]').forEach((b) => b.addEventListener('click', () => this.set({ pack: b.dataset.pack })));
-        $('aw-award-add').addEventListener('click', () => this.addCustomAward());
+        $('aw-award-add').addEventListener('click', () => this.addExtra());
         $('aw-prize-add').addEventListener('click', () => {
             if (this.state.prizes.length < MAX_PEOPLE) { this.state.prizes.push(''); this.render(); }
         });
@@ -93,7 +88,7 @@ export class Setup {
             $('aw-hero-sub-input').value = this.state.grandSub;
         } else {
             this.state.grandName = $('aw-hero-name-input').value.trim().slice(0, MAX_AWARD) || this.grand.name;
-            this.state.grandSub = $('aw-hero-sub-input').value.trim().slice(0, MAX_SUB);
+            this.state.grandSub = $('aw-hero-sub-input').value.trim().slice(0, 30);
         }
         $('aw-hero-view').hidden = open;
         $('aw-hero-form').hidden = !open;
@@ -101,32 +96,24 @@ export class Setup {
         else this.set({});
     }
 
-    // 2부: 같은 참석자로, 다른 상 칸을 펼쳐서
+    // 2부: 같은 참석자로, 대상은 빼고 '+ 상 추가' 한 줄이 열린 채로
     startPart2() {
         this.part2 = true;
         this.state.mode = 'award';
+        this.state.extras = [];
+        this.addExtra();
+    }
+
+    addExtra() {
+        if (this.state.extras.length >= MAX_EXTRAS) return;
+        this.state.extras.forEach((x) => { x.suggest = false; });
+        this.state.extras.push({ id: 'x' + Date.now(), name: '', sub: '', text: '', suggested: '', winner: '', suggest: true });
         this.render();
-        this.$('aw-more-awards').open = true;
     }
 
     removeName(name) {
         this.state.text = this.people().filter((p) => p !== name).join(' ');
         this.set({});
-    }
-
-    list() {
-        return this.state.lists[this.state.pack];
-    }
-
-    picked() {
-        return this.list().filter((a) => a.on);
-    }
-
-    addCustomAward() {
-        this.list().push({ id: 'c' + Date.now(), name: '', sub: '', text: '', on: true, custom: true });
-        this.render();
-        const inputs = this.$('aw-award-list').querySelectorAll('.aw-row-name');
-        if (inputs.length) inputs[inputs.length - 1].focus();
     }
 
     // ── 그리기
@@ -135,26 +122,26 @@ export class Setup {
         const $ = this.$;
         const award = s.mode === 'award';
         this.root.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === s.mode)));
-        $('aw-hero').hidden = !award;
         $('aw-steps').hidden = !award;
-        $('aw-hero').classList.toggle('is-part2', this.part2);
-        $('aw-hero-part2').hidden = !this.part2;
+        $('aw-hero').hidden = !award || this.part2;
+        $('aw-hero-part2').hidden = !award || !this.part2;
         $('aw-hero-name').textContent = s.grandName;
         $('aw-hero-sub').textContent = s.grandSub;
-        $('aw-more-awards').hidden = !award;
+        $('aw-extras').hidden = !award;
+        $('aw-award-add').hidden = !award;
+        $('aw-secret').hidden = !award;
         $('aw-prize-block').hidden = award;
-        $('aw-rig-wrap').hidden = !award;
+        $('aw-multi-wrap').hidden = award;
+        $('aw-multi').checked = s.multi || s.prizes.length > this.people().length;
         $('aw-team').value = s.team;
-        $('aw-multi-label').textContent = award ? '한 사람이 상 여러 개 받기' : '당첨된 사람도 다음 추첨에 또 나오기';
         if ($('aw-people').value !== s.text) $('aw-people').value = s.text;
         this.renderPeople();
-        this.renderAwards();
         this.renderPrizes();
         $('aw-tension').querySelectorAll('[data-tension]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tension === s.tension)));
         this.save();
     }
 
-    // 이름 칩·인원·큰 버튼·몰래 정하기는 글자를 칠 때마다 바뀜
+    // 이름 칩·받을 사람 칩·큰 버튼은 글자를 칠 때마다 바뀜
     renderPeople() {
         const $ = this.$;
         const people = this.people();
@@ -180,74 +167,134 @@ export class Setup {
         if (words.some((w) => w.length > MAX_NAME)) notes.push(`이름은 ${MAX_NAME}자까지예요`);
         $('aw-people-note').textContent = notes.join(' · ');
         $('aw-sample').hidden = people.length > 0;
-        const count = this.count();
-        const forced = count > people.length && people.length >= 2;
-        $('aw-multi').checked = this.state.multi || forced;
-        $('aw-multi').disabled = forced;
-        this.renderStart(people.length, count);
-        this.renderRigs(people);
+        this.renderPicks($('aw-hero-picks'), people, this.state.grandWinner, (n) => { this.state.grandWinner = n; this.save(); this.renderPeople(); });
+        this.renderExtras(people);
+        this.renderStart(people);
     }
 
-    count() {
-        if (this.state.mode === 'prize') return this.state.prizes.length;
-        return this.picked().length + (this.part2 ? 0 : 1);
-    }
-
-    renderStart(n, count) {
-        const btn = this.$('aw-start');
-        const award = this.state.mode === 'award';
-        btn.disabled = n < 2 || count < 1;
-        if (n < 2) btn.textContent = '이름을 2명 이상 적어 주세요';
-        else if (!award) btn.textContent = `🎁 추첨 시작 (경품 ${count}개)`;
-        else if (count < 1) btn.textContent = '아래에서 발표할 상을 골라 주세요';
-        else if (this.part2) btn.textContent = `🎤 2부 시상식 시작 (상 ${count}개)`;
-        else if (count === 1) btn.textContent = `🏆 ${this.state.grandName} 발표하기`;
-        else btn.textContent = `🎤 시상식 시작 (상 ${count}개)`;
-        const picked = this.picked().length;
-        this.$('aw-award-count').textContent = picked ? `· ${picked}개 고름` : '';
-    }
-
-    renderAwards() {
-        const s = this.state;
-        this.$('aw-packs').querySelectorAll('[data-pack]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pack === s.pack)));
-        const box = this.$('aw-award-list');
+    // 받을 사람 칩: 하나만 고름, 고른 칩만 금색. 다시 누르면 해제
+    renderPicks(box, people, current, onPick) {
         box.replaceChildren();
-        for (const a of this.list()) {
-            const row = el('div', 'aw-row' + (a.on ? '' : ' is-off'));
-            const cb = el('input');
-            cb.type = 'checkbox';
-            cb.checked = a.on;
-            cb.setAttribute('aria-label', `${a.name || '새 상'} 고르기`);
-            cb.addEventListener('change', () => { a.on = cb.checked; this.render(); });
-            const text = el('div', 'aw-row-text');
-            const name = el('input', 'aw-row-name');
-            name.value = a.name;
-            name.maxLength = MAX_AWARD;
-            name.placeholder = '상 이름 (20자)';
-            name.setAttribute('aria-label', '상 이름');
-            name.addEventListener('input', () => { a.name = name.value; this.save(); });
-            name.addEventListener('change', () => { a.name = name.value.trim(); this.renderPeople(); this.save(); });
-            text.append(name);
-            if (a.custom) {
-                const sub = el('input', 'aw-row-sub');
-                sub.value = a.sub;
-                sub.maxLength = MAX_SUB;
-                sub.placeholder = '한 줄 설명 (30자, 비워도 됨)';
-                sub.addEventListener('input', () => { a.sub = sub.value; this.save(); });
-                text.append(sub);
-            } else {
-                text.append(el('span', 'aw-row-sub', a.sub));
-            }
-            row.append(cb, text);
-            if (a.custom) {
-                const del = el('button', 'aw-row-del', '✕');
-                del.type = 'button';
-                del.setAttribute('aria-label', '이 상 지우기');
-                del.addEventListener('click', () => { s.lists[s.pack] = this.list().filter((x) => x !== a); this.render(); });
-                row.append(del);
-            }
-            box.append(row);
+        if (!people.length) {
+            box.append(el('span', 'aw-pick-empty', '참석자를 먼저 적어 주세요'));
+            return;
         }
+        for (const name of people) {
+            const b = el('button', 'aw-pick' + (name === current ? ' is-on' : ''), name === current ? `✓ ${name}` : name);
+            b.type = 'button';
+            b.setAttribute('aria-pressed', String(name === current));
+            b.addEventListener('click', () => onPick(name === current ? '' : name));
+            box.append(b);
+        }
+    }
+
+    renderExtras(people) {
+        const box = this.$('aw-extras');
+        box.replaceChildren();
+        const list = this.state.extras;
+        this.$('aw-hero-badge').hidden = !list.length;
+        list.forEach((x, i) => {
+            const row = el('div', 'aw-extra');
+            const top = el('div', 'aw-extra-top');
+            top.append(el('span', 'aw-order-badge', `${i + 1}번째 발표`));
+            [['▲', -1, '위로'], ['▼', 1, '아래로']].forEach(([label, d, word]) => {
+                const mv = el('button', 'aw-move', label);
+                mv.type = 'button';
+                mv.disabled = !list[i + d];
+                mv.setAttribute('aria-label', `${i + 1}번째 상 ${word}`);
+                mv.addEventListener('click', () => { [list[i], list[i + d]] = [list[i + d], list[i]]; this.save(); this.renderPeople(); });
+                top.append(mv);
+            });
+            row.append(top);
+            const head = el('div', 'aw-extra-head');
+            const name = el('input', 'aw-input aw-row-name');
+            name.value = x.name;
+            name.maxLength = MAX_AWARD;
+            name.placeholder = '상 이름 (아래 추천에서 골라도 돼요)';
+            name.setAttribute('aria-label', `${i + 1}번째 상 이름`);
+            name.addEventListener('input', () => { x.name = name.value; this.save(); });
+            name.addEventListener('change', () => { x.name = name.value.trim(); this.save(); this.renderStart(this.people()); });
+            const del = el('button', 'aw-row-del', '🗑');
+            del.type = 'button';
+            del.setAttribute('aria-label', '이 상 지우기');
+            del.addEventListener('click', () => { this.state.extras = this.state.extras.filter((y) => y !== x); this.render(); });
+            head.append(name, del);
+            row.append(head);
+            if (x.suggest) {
+                row.append(this.suggestBox(x));
+            } else {
+                const open = el('button', 'aw-link-btn', '추천 상 이름에서 고르기');
+                open.type = 'button';
+                open.addEventListener('click', () => { x.suggest = true; this.renderPeople(); });
+                row.append(open);
+            }
+            row.append(el('div', 'aw-pick-label', '받을 사람'));
+            const picks = el('div', 'aw-picks');
+            this.renderPicks(picks, people, x.winner, (n) => { x.winner = n; this.save(); this.renderPeople(); });
+            row.append(picks);
+            box.append(row);
+        });
+    }
+
+    // 추천 칩: 누르면 이름·부제·상장 문구가 채워짐
+    suggestBox(x) {
+        const wrap = el('div', 'aw-suggest');
+        const tabs = el('div', 'aw-tabs is-small');
+        for (const p of this.packs) {
+            const t = el('button', '', p.label);
+            t.type = 'button';
+            t.setAttribute('aria-pressed', String(p.key === this.state.pack));
+            t.addEventListener('click', () => { this.state.pack = p.key; this.save(); this.renderPeople(); });
+            tabs.append(t);
+        }
+        const chips = el('div', 'aw-suggest-chips');
+        const pack = this.packs.find((p) => p.key === this.state.pack);
+        for (const a of pack.awards) {
+            const c = el('button', 'aw-suggest-chip', a.name);
+            c.type = 'button';
+            c.title = a.sub;
+            c.addEventListener('click', () => {
+                Object.assign(x, { name: a.name, sub: a.sub, text: a.text, suggested: a.name, suggest: false });
+                this.save();
+                this.renderPeople();
+            });
+            chips.append(c);
+        }
+        wrap.append(tabs, chips);
+        return wrap;
+    }
+
+    renderStart(people) {
+        const btn = this.$('aw-start');
+        const s = this.state;
+        const n = people.length;
+        if (s.mode === 'prize') {
+            btn.disabled = n < 2 || !s.prizes.length;
+            btn.textContent = n < 2 ? '이름을 2명 이상 적어 주세요' : `🎁 추첨 시작 (경품 ${s.prizes.length}개)`;
+            return;
+        }
+        const items = this.awardItems(people);
+        const unpicked = items.some((it) => !it.winner);
+        const unnamed = items.some((it) => !it.name);
+        btn.disabled = n < 2 || !items.length || unpicked || unnamed;
+        if (n < 2) btn.textContent = '이름을 2명 이상 적어 주세요';
+        else if (!items.length) btn.textContent = "'+ 상 추가'로 발표할 상을 넣어 주세요";
+        else if (unnamed) btn.textContent = '상 이름을 적어 주세요';
+        else if (unpicked) btn.textContent = '받을 사람을 골라 주세요';
+        else btn.textContent = items.length > 1 ? `🎤 시상식 시작 (상 ${items.length}개)` : '🎤 시상식 시작';
+    }
+
+    // 발표 순서: 추가한 상 → 대상(늘 마지막)
+    awardItems(people) {
+        const s = this.state;
+        const ok = (w) => (people.includes(w) ? w : '');
+        const items = s.extras.map((x) => {
+            const name = (x.name || '').trim();
+            const fromSuggest = name && name === x.suggested;
+            return { name, sub: fromSuggest ? x.sub : '', text: fromSuggest ? x.text : customText(name), grand: false, winner: ok(x.winner) };
+        });
+        if (!this.part2) items.push({ name: s.grandName, sub: s.grandSub, text: this.grand.text, grand: true, winner: ok(s.grandWinner) });
+        return items;
     }
 
     renderPrizes() {
@@ -271,48 +318,25 @@ export class Setup {
         });
     }
 
-    renderRigs(people) {
-        const box = this.$('aw-rig-list');
-        box.replaceChildren();
-        const items = this.picked().map((a) => ({ id: a.id, name: a.name || '새 상' }));
-        if (!this.part2) items.push({ id: 'grand', name: this.state.grandName });
-        for (const it of items) {
-            const row = el('label', 'aw-rig-row');
-            row.append(el('span', '', it.name));
-            const sel = el('select');
-            sel.append(new Option('랜덤', ''));
-            people.forEach((p) => sel.append(new Option(p, p)));
-            sel.value = people.includes(this.state.rigs[it.id]) ? this.state.rigs[it.id] : '';
-            sel.addEventListener('change', () => { this.state.rigs[it.id] = sel.value; this.save(); });
-            row.append(sel);
-            box.append(row);
-        }
-    }
-
     // 시작할 설정. 문제가 있으면 문구를 돌려줌
     config() {
         const s = this.state;
         const people = this.people();
         if (people.length < 2) return { error: '참석자를 2명 이상 적어 주세요' };
-        let items;
+        const base = { mode: s.mode, team: s.team || '우리 팀', people, tension: s.tension, pack: s.pack, part2: this.part2 };
         if (s.mode === 'award') {
-            const on = this.picked();
-            if (on.some((a) => !a.name.trim())) return { error: '이름이 빈 상이 있어요' };
-            items = on.map((a) => ({
-                name: a.name.trim(),
-                sub: (a.sub || '').trim(),
-                text: a.custom || !a.text ? customText(a.name.trim()) : a.text,
-                grand: false,
-                rig: s.rigs[a.id] || ''
-            }));
-            if (!this.part2) items.push({ name: s.grandName, sub: s.grandSub, text: this.grand.text, grand: true, rig: s.rigs.grand || '' });
-        } else {
-            const prizes = s.prizes.map((p, i) => ({ rank: i + 1, name: p.trim() }));
-            if (prizes.some((p) => !p.name)) return { error: '이름이 빈 경품이 있어요' };
-            items = prizes.reverse().map((p) => ({ name: `${p.rank}등 ${p.name}`, sub: p.name, rank: p.rank, grand: p.rank === 1 }));
+            const items = this.awardItems(people);
+            if (!items.length) return { error: '발표할 상을 넣어 주세요' };
+            if (items.some((it) => !it.name)) return { error: '상 이름을 적어 주세요' };
+            if (items.some((it) => !it.winner)) return { error: '받을 사람을 골라 주세요' };
+            // 수상자는 사회자가 정함 → 후보는 늘 참석자 전원(multi), rig 로 수상자 고정
+            return { ...base, multi: true, items: items.map((it) => ({ ...it, rig: it.winner })) };
         }
-        if (!items.length) return { error: s.mode === 'award' ? '상을 하나 이상 골라 주세요' : '경품을 하나 이상 넣어 주세요' };
-        return { mode: s.mode, team: s.team || '우리 팀', people, items, multi: s.multi, tension: s.tension, pack: s.pack, part2: this.part2 };
+        const prizes = s.prizes.map((p, i) => ({ rank: i + 1, name: p.trim() }));
+        if (!prizes.length) return { error: '경품을 하나 이상 넣어 주세요' };
+        if (prizes.some((p) => !p.name)) return { error: '이름이 빈 경품이 있어요' };
+        const items = prizes.reverse().map((p) => ({ name: `${p.rank}등 ${p.name}`, sub: p.name, rank: p.rank, grand: p.rank === 1 }));
+        return { ...base, multi: s.multi, items };
     }
 }
 
