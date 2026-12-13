@@ -24,7 +24,7 @@ export async function ensureFonts(text) {
     } catch (e) { }
 }
 
-// data: { no, award, sub, text, name, team, date, grand }
+// data: { no, award, sub, text, name, date, grand }
 export function makeCert(data, scale = 1) {
     const c = document.createElement('canvas');
     c.width = Math.round(CERT_W * scale);
@@ -84,12 +84,12 @@ export function drawCert(ctx, d) {
     ctx.font = `700 38px ${SERIF}`;
     ctx.fillText(d.date, 540, 1088);
 
-    const committee = `2026 ${d.team} 송년회 위원회`;
+    const committee = '2026 송년회 위원회';
     const cSize = fitFont(ctx, committee, 800, 46, 640);
     ctx.font = `800 ${cSize}px ${SERIF}`;
     const cw = ctx.measureText(committee).width;
     ctx.fillText(committee, 515, 1172);
-    drawSeal(ctx, 515 + cw / 2 + 58, 1150, 72, d.team, rand);
+    drawSeal(ctx, 515 + cw / 2 + 58, 1150, 72, rand);
 
     ctx.fillStyle = '#9a8360';
     ctx.font = `600 22px ${SANS}`;
@@ -314,8 +314,8 @@ function drawMedal(ctx, x, y) {
     ctx.restore();
 }
 
-// 빨간 원형 직인. 가운데 "송년회", 테두리에 모임 이름. 찍힌 느낌으로 군데군데 비움
-function drawSeal(ctx, cx, cy, r, team, rand) {
+// 빨간 원형 직인. 가운데 "송년회", 테두리에 "2026 송년회 위원회". 찍힌 느낌으로 군데군데 비움
+function drawSeal(ctx, cx, cy, r, rand) {
     const size = r * 2 + 20;
     const c = document.createElement('canvas');
     c.width = size;
@@ -328,7 +328,7 @@ function drawSeal(ctx, cx, cy, r, team, rand) {
     s.beginPath(); s.arc(0, 0, r - 4, 0, Math.PI * 2); s.stroke();
     s.lineWidth = 2;
     s.beginPath(); s.arc(0, 0, r - 30, 0, Math.PI * 2); s.stroke();
-    const ring = `${team} · 송년회 위원회 · `;
+    const ring = '2026 · 송년회 위원회 · ★ · ';
     const chars = Array.from(ring);
     s.font = `800 ${Math.max(11, Math.min(17, 260 / chars.length))}px ${SERIF}`;
     s.textAlign = 'center';

@@ -51,7 +51,7 @@ export function buildPlan(cfg, rand = Math.random) {
             finalSeconds: level.final
         };
     });
-    return { mode: cfg.mode, team: cfg.team, multi, rounds };
+    return { mode: cfg.mode, multi, rounds };
 }
 
 function levelOf(tension, isGrand, solo) {

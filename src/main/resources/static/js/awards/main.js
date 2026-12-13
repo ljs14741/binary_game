@@ -40,6 +40,7 @@ $('aw-start').addEventListener('click', () => {
     const cfg = setup.config();
     if (cfg.error) {
         showMsg(cfg.error);
+        setup.showMissing();
         return;
     }
     audio.unlock();
@@ -64,9 +65,9 @@ $('aw-part2').addEventListener('click', () => {
 async function run(cfg) {
     const plan = buildPlan(cfg);
     track('awards_start', { pack: cfg.mode === 'award' ? cfg.pack : 'prize', people: cfg.people.length, awards: cfg.items.length, mode: cfg.part2 ? 'part2' : cfg.mode });
-    certs = cfg.mode === 'award' ? plan.rounds.map((r) => certOf(r, plan.team)) : null;
+    certs = cfg.mode === 'award' ? plan.rounds.map(certOf) : null;
     stage.open();
-    const allText = cfg.items.map((i) => i.name + i.sub + (i.text || '')).join('') + cfg.people.join('') + cfg.team;
+    const allText = cfg.items.map((i) => i.name + i.sub + (i.text || '')).join('') + cfg.people.join('');
     await Promise.race([ensureFonts(allText), new Promise((r) => setTimeout(r, FONT_WAIT_MS))]);
     stage.plan = plan;
     await stage.showOrder(plan);
@@ -84,7 +85,7 @@ async function run(cfg) {
     $('aw-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function certOf(r, team) {
+function certOf(r) {
     const d = new Date();
     return {
         no: `2026-${String(r.index + 1).padStart(2, '0')}`,
@@ -92,7 +93,6 @@ function certOf(r, team) {
         sub: r.item.sub,
         text: r.item.text,
         name: r.winner,
-        team,
         date: `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`,
         grand: r.grand
     };

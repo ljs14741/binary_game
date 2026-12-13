@@ -1,7 +1,4 @@
-/*
- * 송년회 시상식: 준비(페이지 안) → 무대(화면 전체를 덮는 층, 광고가 끼지 않음) → 결과(페이지 안).
- * 무대는 폰 세로·TV 가로 둘 다. 크기는 vmin·dvh 로 맞춤
- */
+/* 송년회 시상식 준비·결과 화면 (무대는 awards-stage.css) */
 
 .aw-shell {
   width: min(640px, calc(100% - 1rem));
@@ -383,12 +380,7 @@
   font-weight: 700;
 }
 
-.aw-sublabel small {
-  color: var(--bw-muted);
-  font-weight: 600;
-}
-
-.aw-start:disabled {
+.aw-start.is-off {
   background: rgba(127, 127, 127, 0.25);
   color: var(--bw-muted);
   box-shadow: none;
@@ -408,10 +400,23 @@
 
 /* 받을 사람 칩: 하나만 고름, 고른 칩만 금색 */
 .aw-pick-label {
-  margin: 1rem 0 0.45rem;
-  font-size: 0.82rem;
-  font-weight: 800;
-  opacity: 0.75;
+  margin: 1rem 0 0.55rem;
+  font-size: 1rem;
+  font-weight: 900;
+  text-align: center;
+}
+
+.aw-extra .aw-pick-label.is-done {
+  color: var(--aw-gold);
+}
+
+.aw-bounce {
+  display: inline-block;
+  animation: aw-bounce 0.9s ease-in-out infinite;
+}
+
+@keyframes aw-bounce {
+  50% { transform: translateY(5px); }
 }
 
 .aw-picks {
@@ -422,16 +427,43 @@
 }
 
 .aw-pick {
-  min-height: 2.4rem;
-  padding: 0 0.85rem;
-  border: 1px solid var(--bw-border);
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.95rem;
+  border: 2px solid rgba(245, 196, 81, 0.45);
   border-radius: 999px;
   background: var(--bw-surface-strong);
   color: var(--bw-text);
   font: inherit;
-  font-size: 0.92rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.aw-pick:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* 아직 안 고른 상: 누를 곳임을 은은하게 깜빡여 알림 */
+.aw-picks.is-waiting .aw-pick {
+  animation: aw-pick-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes aw-pick-pulse {
+  50% { border-color: #ffd66b; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(255, 214, 107, 0.25); }
+}
+
+.is-shake {
+  animation: aw-nudge 0.5s ease both;
+}
+
+@keyframes aw-nudge {
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
 }
 
 .aw-pick.is-on {
@@ -443,7 +475,7 @@
 }
 
 .aw-hero .aw-pick {
-  border-color: rgba(58, 37, 4, 0.25);
+  border-color: rgba(58, 37, 4, 0.4);
   background: rgba(255, 255, 255, 0.5);
   color: #3a2504;
 }
@@ -522,20 +554,29 @@
   cursor: default;
 }
 
-.aw-extra-head {
-  display: flex;
-  gap: 0.4rem;
+.aw-extra-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 800;
 }
 
 .aw-extra .aw-row-name {
-  flex: 1;
-  min-width: 0;
+  border: 1.5px solid rgba(245, 196, 81, 0.5);
   font-size: 1rem;
   font-weight: 800;
 }
 
-.aw-extra .aw-link-btn {
-  margin-top: 0.45rem;
+.aw-extra-or {
+  margin: 0.7rem 0 0;
+  color: var(--bw-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.aw-suggest-chip.is-on {
+  border-style: solid;
+  background: rgba(245, 196, 81, 0.2);
 }
 
 .aw-suggest {
@@ -576,12 +617,9 @@
 }
 
 .aw-guide-list {
-  list-style: none;
   padding: 0 !important;
-}
-
-.aw-guide-list li {
-  margin-bottom: 0.35rem;
+  list-style: none;
+  line-height: 1.9;
 }
 
 /* ── 결과 */

@@ -24,7 +24,7 @@ export class Result {
         this.certs = certs;
         const $ = this.$;
         const prize = plan.mode === 'prize';
-        this.title = `2026 ${plan.team} 송년회 ${prize ? '경품 추첨' : '시상'} 결과`;
+        this.title = `2026 송년회 ${prize ? '경품 추첨' : '시상'} 결과`;
         $('aw-result-title').textContent = prize ? '추첨 결과' : '시상 결과';
         $('aw-board-title').textContent = this.title;
         const list = $('aw-board-list');
@@ -105,10 +105,9 @@ export class Result {
     // 단톡방: 카카오 공유(공유 조각과 같은 키) → 안 되면 결과 글+링크 복사
     send() {
         const top = this.rows()[0];
-        const team = this.plan.team;
         const title = this.plan.mode === 'prize'
-            ? `🎁 ${team} 경품 추첨 1등은 ${top.name}!`
-            : `🏆 ${team} ${top.label}${topic(top.label)} ${top.name}!`;
+            ? `🎁 송년회 경품 추첨 1등은 ${top.name}!`
+            : `🏆 2026 ${top.label}${topic(top.label)} ${top.name}!`;
         const desc = '너희 팀 송년회도 이걸로 해 봐 — 이름만 넣으면 두근두근 시상식';
         const url = `${PAGE_URL}?utm_source=kakao&utm_medium=share&utm_campaign=awards`;
         const og = document.querySelector('meta[property="og:image"]');
