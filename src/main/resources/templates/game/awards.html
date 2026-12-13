@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <meta name="description" content="참석자 이름만 넣으면 후보가 하나씩 떨어지는 TV 시상식처럼. 송년회 상 이름 39개·상장 문구·경품 추첨 프로그램까지, 설치 없이 무료">
+    <meta name="description" content="참석자 이름만 넣으면 후보가 하나씩 떨어지는 TV 시상식처럼. 송년회 상 이름 추천·상장 문구·경품 추첨 프로그램까지, 설치 없이 무료">
     <meta name="keywords" content="송년회 게임, 회식 게임, 경품 추첨 프로그램, 송년회 경품 추첨, 송년회 시상식, 송년회 상 이름, 상장 문구, 상장 만들기, 연말 시상식, 랜덤 추첨, Binary World">
     <meta name="robots" content="index, follow">
     <meta name="author" content="Binary World">
@@ -63,7 +63,7 @@
         <a href="/" class="back-btn">← 게임 목록</a>
     </div>
 
-    <h1 class="game-title">송년회 게임·회식 게임 두근두근 시상식</h1>
+    <h1 class="game-title">송년회 게임 – 두근두근 시상식 &amp; 경품 추첨</h1>
     <p class="game-desc">참석자 이름만 넣으면 TV 시상식처럼 후보가 하나씩 떨어지는 <strong>송년회 게임</strong>입니다. 회식 게임으로 상을 나눠 주고, <strong>경품 추첨 프로그램</strong>으로도 쓰세요. 끝나면 수상자마다 이름 박힌 상장 이미지가 나옵니다.</p>
 
     <section class="aw-setup" id="aw-setup" aria-label="시상식 준비">
@@ -72,28 +72,28 @@
             <button type="button" data-mode="prize" aria-pressed="false">🎁 경품 추첨</button>
         </div>
 
-        <div class="aw-field">
-            <label for="aw-team">모임 이름 <small>상장에 "2026 ○○ 송년회"로</small></label>
-            <input class="aw-input" id="aw-team" type="text" maxlength="12" placeholder="우리 팀" autocomplete="off">
+        <div class="aw-hero" id="aw-hero">
+            <div class="aw-hero-view" id="aw-hero-view">
+                <span class="aw-hero-icon" aria-hidden="true">🏆</span>
+                <p class="aw-hero-name" id="aw-hero-name" th:text="${grand.name}">올해의 대상</p>
+                <p class="aw-hero-sub" id="aw-hero-sub" th:text="${grand.sub}">2026 우리의 MVP</p>
+                <button type="button" class="aw-hero-edit" id="aw-hero-edit" aria-label="대상 이름 고치기">✏️</button>
+            </div>
+            <div class="aw-hero-form" id="aw-hero-form" hidden>
+                <input class="aw-input" id="aw-hero-name-input" type="text" maxlength="20" aria-label="대상 이름" autocomplete="off">
+                <input class="aw-input" id="aw-hero-sub-input" type="text" maxlength="30" aria-label="대상 부제" autocomplete="off">
+                <button type="button" class="aw-btn-sm" id="aw-hero-done">다 고침</button>
+            </div>
+            <p class="aw-hero-done" id="aw-hero-part2" hidden>대상은 1부에서 발표했어요 · <button type="button" class="aw-link-btn" id="aw-hero-include">대상도 다시 포함</button></p>
         </div>
+        <p class="aw-steps" id="aw-steps">① 이름 적기 → ② 발표 누르기 → ③ 두근두근 시상식과 상장</p>
 
         <div class="aw-field">
-            <label for="aw-name-input">참석자 <small id="aw-people-count">0명 · 2~30명</small></label>
-            <div class="aw-name-row">
-                <input class="aw-input" id="aw-name-input" type="text" maxlength="200" placeholder="이름 쓰고 엔터 (쉼표로 여러 명)" autocomplete="off" enterkeyhint="enter">
-                <button type="button" class="aw-btn-sm" id="aw-name-add">추가</button>
-            </div>
+            <label for="aw-people">참석자 <small id="aw-people-count">0명</small></label>
+            <textarea class="aw-input aw-people" id="aw-people" rows="2" maxlength="600" placeholder="민수 지영 현우 서연 — 띄어쓰기·쉼표·줄바꿈으로 구분" autocomplete="off"></textarea>
             <div class="aw-chips" id="aw-chips" aria-live="polite"></div>
-            <button type="button" class="aw-link-btn" id="aw-sample">예시 이름으로 채워 보기</button>
-        </div>
-
-        <div class="aw-field" id="aw-award-block">
-            <div class="aw-label">상 고르기 <small id="aw-award-count"></small></div>
-            <div class="aw-tabs is-small" id="aw-packs" role="group" aria-label="상 묶음">
-                <button type="button" th:each="p : ${packs}" th:attr="data-pack=${p.key}" th:text="${p.label}" aria-pressed="false">회사</button>
-            </div>
-            <div class="aw-list" id="aw-award-list"></div>
-            <button type="button" class="aw-link-btn" id="aw-award-add">+ 직접 만들기</button>
+            <p class="aw-note" id="aw-people-note"></p>
+            <button type="button" class="aw-link-btn" id="aw-sample">예시로 채워 보기</button>
         </div>
 
         <div class="aw-field" id="aw-prize-block" hidden>
@@ -102,32 +102,48 @@
             <button type="button" class="aw-link-btn" id="aw-prize-add">+ 경품 추가</button>
         </div>
 
-        <details class="aw-options">
-            <summary>옵션 (긴장감·몰래 정하기)</summary>
+        <p class="aw-msg" id="aw-setup-msg" role="alert"></p>
+        <button type="button" class="aw-start" id="aw-start">🏆 올해의 대상 발표하기</button>
+
+        <details class="aw-options" id="aw-more-awards">
+            <summary>+ 다른 상도 같이 발표하기 (선택)</summary>
             <div class="aw-options-body">
-                <label class="aw-switch"><span id="aw-multi-label">한 사람이 상 여러 개 받기</span><input type="checkbox" id="aw-multi"></label>
+                <p class="aw-note">고른 상을 먼저 발표하고, 대상은 늘 마지막이에요 <span id="aw-award-count"></span></p>
+                <div class="aw-tabs is-small" id="aw-packs" role="group" aria-label="상 묶음">
+                    <button type="button" th:each="p : ${packs}" th:attr="data-pack=${p.key}" th:text="${p.label}" aria-pressed="false">회사</button>
+                </div>
+                <div class="aw-list" id="aw-award-list"></div>
+                <button type="button" class="aw-link-btn" id="aw-award-add">+ 직접 만들기</button>
+            </div>
+        </details>
+
+        <details class="aw-options">
+            <summary>⚙️ 더 꾸미기</summary>
+            <div class="aw-options-body">
+                <div class="aw-field">
+                    <label for="aw-team">모임 이름 <small>상장에 "2026 ○○ 송년회"로</small></label>
+                    <input class="aw-input" id="aw-team" type="text" maxlength="12" placeholder="우리 팀" autocomplete="off">
+                </div>
                 <div>
-                    <div class="aw-label" style="margin-bottom:.4rem;font-size:.9rem;font-weight:700">긴장감</div>
+                    <div class="aw-sublabel">긴장감</div>
                     <div class="aw-tabs is-small" id="aw-tension" role="group" aria-label="긴장감">
                         <button type="button" data-tension="short" aria-pressed="false">짧게</button>
                         <button type="button" data-tension="normal" aria-pressed="true">보통</button>
                         <button type="button" data-tension="long" aria-pressed="false">길게</button>
                     </div>
                 </div>
+                <label class="aw-switch"><span id="aw-multi-label">한 사람이 상 여러 개 받기</span><input type="checkbox" id="aw-multi"></label>
                 <div id="aw-rig-wrap">
-                    <div style="font-size:.9rem;font-weight:700">몰래 정하기 <small style="color:var(--bw-muted);font-weight:600">화면 연출은 똑같아요</small></div>
-                    <div class="aw-list" id="aw-rig-list" style="max-height:14rem"></div>
+                    <div class="aw-sublabel">몰래 정하기 <small>화면 연출은 똑같아요</small></div>
+                    <div class="aw-list is-short" id="aw-rig-list"></div>
                 </div>
             </div>
         </details>
-
-        <p class="aw-msg" id="aw-setup-msg" role="alert"></p>
-        <button type="button" class="aw-start" id="aw-start">🎤 시상식 시작</button>
     </section>
 
     <section class="aw-result" id="aw-result" hidden aria-label="시상 결과">
         <h2 id="aw-result-title">시상 결과</h2>
-        <div class="aw-board">
+        <div class="aw-board" id="aw-board">
             <p class="aw-board-title" id="aw-board-title"></p>
             <ol id="aw-board-list"></ol>
         </div>
@@ -136,13 +152,14 @@
             <button type="button" class="aw-btn" id="aw-board-save">🖼 결과 이미지 저장</button>
         </div>
         <div id="aw-cert-block">
-            <h2>개인 상장</h2>
+            <h2 id="aw-cert-title">개인 상장</h2>
             <div class="aw-actions" style="margin:.6rem 0">
                 <button type="button" class="aw-btn is-gold" id="aw-cert-all">상장 모두 저장</button>
             </div>
             <div class="aw-certs" id="aw-certs"></div>
         </div>
         <div class="aw-actions">
+            <button type="button" class="aw-btn is-gold" id="aw-part2" hidden>🎤 2부: 다른 상도 발표하기</button>
             <button type="button" class="aw-btn" id="aw-again">🔁 같은 설정으로 다시 뽑기</button>
             <button type="button" class="aw-btn" id="aw-reset">처음부터</button>
         </div>
@@ -219,7 +236,8 @@
 
 <script th:inline="javascript">
     /*<![CDATA[*/
-    // 기본 상 목록 (service/AwardPack). 아래 상 이름 아이디어 글과 같은 출처
+    // 대상·기본 상 목록 (service/AwardPack). 아래 상 이름 아이디어 글과 같은 출처
+    window.AW_GRAND = [[${grand}]];
     window.AW_PACKS = [[${packs}]];
     /*]]>*/
 </script>

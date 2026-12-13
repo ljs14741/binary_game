@@ -4,13 +4,18 @@
  * 대상은 모두가 후보로 나와 끝까지 긴장이 유지됨
  */
 
+// elim: 탈락 간격(처음·중간·4명→3명, 초)과 전체 상한·하한
+const ELIM_NORMAL = { first: 0.5, mid: 0.25, last: 0.9, budget: 5.6, min: 0 };
+const ELIM_SHORT = { first: 0.25, mid: 0.13, last: 0.45, budget: 2.8, min: 0 };
+const ELIM_SOLO = { first: 0.7, mid: 0.3, last: 1.1, budget: 8, min: 7 };
 const TENSION = {
-    short: { elim: 0.5, final: 2.0, trio: 0.7, twist: 0 },
-    normal: { elim: 1, final: 4.0, trio: 1.2, twist: 0.3 },
-    grand: { elim: 1, final: 6.0, trio: 1.5, twist: 0.5 }
+    short: { elim: ELIM_SHORT, final: 2.0, trio: 0.7, twist: 0 },
+    normal: { elim: ELIM_NORMAL, final: 4.0, trio: 1.2, twist: 0.3 },
+    grand: { elim: ELIM_NORMAL, final: 6.0, trio: 1.5, twist: 0.5 },
+    solo: { elim: ELIM_SOLO, final: 6.0, trio: 1.5, twist: 0.5 }   // 상 하나만 할 때 풀코스 (약 20초)
 };
 const SHORT_GRAND_FINAL = 3.0;
-const ELIM_BUDGET = 5.6;   // 30명이어도 탈락 장면은 이 초 안
+const MAX_STRETCH = 2.2;   // 사람이 적어도 탈락 간격을 이 배 넘게 늘이진 않음
 const HOP_FIRST = 0.12;
 const HOP_LAST = 0.78;
 
@@ -29,7 +34,7 @@ export function buildPlan(cfg, rand = Math.random) {
             candidates = people.filter((p) => !taken.has(p) || p === winners[i]);
         }
         taken.add(winners[i]);
-        const level = levelOf(cfg.tension, isGrand);
+        const level = levelOf(cfg.tension, isGrand, items.length === 1);
         const finalists = pickFinalists(candidates, winners[i], rand);
         const twist = finalists.length === 2 && rand() < level.twist;
         return {
@@ -49,7 +54,8 @@ export function buildPlan(cfg, rand = Math.random) {
     return { mode: cfg.mode, team: cfg.team, multi, rounds };
 }
 
-function levelOf(tension, isGrand) {
+function levelOf(tension, isGrand, solo) {
+    if (solo && tension !== 'short') return TENSION.solo;
     if (tension === 'short') return isGrand ? { ...TENSION.short, final: SHORT_GRAND_FINAL } : TENSION.short;
     if (tension === 'long' || isGrand) return TENSION.grand;
     return TENSION.normal;
@@ -105,9 +111,9 @@ function pickFinalists(candidates, winner, rand) {
 
 /*
  * 탈락 시간표 [{at: 초, names: [...]}]. 3명 남을 때까지.
- * 처음 두 번은 0.5초 간격, 중간은 0.25초(많으면 한 번에 여러 명), 4명→3명은 0.9초로 늦춤
+ * 처음 두 번은 느리게, 중간은 빠르게(많으면 한 번에 여러 명), 4명→3명은 다시 늦춤. 하한이 있으면 전체를 늘임
  */
-function eliminationSchedule(candidates, finalists, scale, rand) {
+function eliminationSchedule(candidates, finalists, el, rand) {
     const trioOthers = shuffle(candidates.filter((p) => !finalists.includes(p)), rand);
     const third = trioOthers.length ? trioOthers.pop() : null;
     const out = trioOthers;   // A 장면에서 떨어질 사람 (최후 3인 빼고)
@@ -118,21 +124,25 @@ function eliminationSchedule(candidates, finalists, scale, rand) {
     let i = 0;
     const slow = Math.min(2, out.length);
     for (; i < slow; i++) {
-        t += 0.5 * scale;
+        t += el.first;
         ticks.push({ at: t, names: [out[i]] });
     }
     const rest = out.length - slow;
     if (rest > 0) {
-        const room = Math.max(1, Math.floor((ELIM_BUDGET * scale - t - 0.9 * scale - 0.7 * scale) / (0.25 * scale)));
+        const room = Math.max(1, Math.floor((el.budget - t - el.last - el.first) / el.mid));
         const per = Math.ceil(rest / room);
         while (i < out.length) {
-            t += 0.25 * scale;
+            t += el.mid;
             ticks.push({ at: t, names: out.slice(i, i + per) });
             i += per;
         }
     }
-    t += 0.9 * scale;
+    t += el.last;
     ticks.push({ at: t, names: [last], slow: true });
+    if (t < el.min) {
+        const k = Math.min(MAX_STRETCH, el.min / t);
+        ticks.forEach((tk) => { tk.at *= k; });
+    }
     return { ticks, third };
 }
 

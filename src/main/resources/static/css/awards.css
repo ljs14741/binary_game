@@ -115,11 +115,6 @@
   outline-offset: 1px;
 }
 
-.aw-name-row {
-  display: flex;
-  gap: 0.45rem;
-}
-
 .aw-btn-sm {
   flex: none;
   min-height: 2.8rem;
@@ -363,6 +358,141 @@ input.aw-row-sub {
   font-size: 0.85rem;
   font-weight: 700;
   text-align: center;
+}
+
+/* 대상 카드: 첫 화면의 주인공 */
+.aw-hero {
+  position: relative;
+  padding: 1.4rem 1.1rem 1.2rem;
+  border-radius: 1rem;
+  background: radial-gradient(120% 120% at 50% 0%, #fff1bf 0%, #f2c860 40%, #c98d26 100%);
+  color: #3a2504;
+  text-align: center;
+  box-shadow: 0 14px 36px rgba(217, 138, 28, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.aw-hero-icon {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.aw-hero-name {
+  margin: 0.35rem 0 0.15rem;
+  font-family: "Nanum Myeongjo", serif;
+  font-size: clamp(1.7rem, 7vw, 2.2rem);
+  font-weight: 800;
+  word-break: keep-all;
+}
+
+.aw-hero-sub {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.aw-hero-edit {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.aw-hero-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.aw-hero-form .aw-input {
+  background: rgba(255, 255, 255, 0.85);
+  color: #2a1700;
+  text-align: center;
+}
+
+.aw-hero-form .aw-btn-sm {
+  border-color: rgba(58, 37, 4, 0.35);
+  color: #3a2504;
+}
+
+.aw-hero.is-part2 {
+  opacity: 0.55;
+}
+
+.aw-hero-done {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.aw-hero-done .aw-link-btn {
+  margin: 0;
+  color: inherit;
+}
+
+.aw-steps {
+  margin: -0.4rem 0 0;
+  color: var(--bw-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.aw-people {
+  min-height: 4.6rem;
+  padding: 0.75rem 0.85rem;
+  line-height: 1.5;
+  resize: none;
+  overflow: hidden;
+}
+
+.aw-note {
+  margin: 0.4rem 0 0;
+  color: var(--bw-muted);
+  font-size: 0.8rem;
+}
+
+.aw-note:empty {
+  display: none;
+}
+
+.aw-sublabel {
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.aw-sublabel small {
+  color: var(--bw-muted);
+  font-weight: 600;
+}
+
+.aw-list.is-short {
+  max-height: 14rem;
+}
+
+.aw-start:disabled {
+  background: rgba(127, 127, 127, 0.25);
+  color: var(--bw-muted);
+  box-shadow: none;
+  cursor: default;
+}
+
+#aw-part2 {
+  flex-basis: 100%;
+  min-height: 3.6rem;
+  font-size: 1.05rem;
+}
+
+.aw-certs.is-single {
+  grid-template-columns: minmax(0, 22rem);
+  justify-content: center;
 }
 
 /* ── 결과 */

@@ -156,10 +156,12 @@ export class Stage {
     envelope(r, total) {
         const e = this.el;
         const prize = !!r.item.rank;
-        e.envKicker.textContent = prize ? `${r.item.rank}등 경품` : r.index === 0 ? '첫 번째 상' : r.grand ? '대망의 마지막 상' : '다음 상은';
+        const solo = total === 1;
+        e.envKicker.textContent = prize ? `${r.item.rank}등 경품` : solo ? '2026 송년회 시상식' : r.grand ? '대망의 마지막 상' : r.index === 0 ? '첫 번째 상' : '다음 상은';
         e.envName.textContent = prize ? r.item.sub : r.item.name;
         e.envSub.textContent = prize ? `${r.item.rank}등` : r.item.sub ? `"${r.item.sub}"` : '';
         if (prize) this.host(r.grand ? `대망의 1등, ${r.item.sub}! 숨 한번 고르시고…` : `${r.item.rank}등 ${r.item.sub} 추첨! 과연 누구에게?`);
+        else if (r.grand && solo) this.host(`지금부터 ${r.item.name}을 발표하겠습니다. 모두 숨 한번 고르시고…`);
         else if (r.grand) this.host(`드디어 마지막, ${r.item.name}입니다. 숨 한번 고르시고…`);
         else this.host(`${r.index === 0 ? '첫 번째 상' : '다음은'} ${r.item.name}! 과연 누구일까요?`);
         e.env.hidden = false;

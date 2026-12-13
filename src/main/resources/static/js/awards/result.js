@@ -40,12 +40,21 @@ export class Result {
             list.append(li);
         }
         $('aw-cert-block').hidden = !certs;
+        const single = !!certs && certs.length === 1;
+        $('aw-cert-all').hidden = single;
+        $('aw-part2').hidden = !(single && plan.rounds[0].grand);
+        // 상 하나면 결과표 대신 상장을 크게
+        $('aw-board').hidden = single;
+        $('aw-board-save').hidden = single;
+        $('aw-cert-title').hidden = single;
+        if (single) $('aw-result-title').textContent = `🏆 ${plan.rounds[0].item.name} — ${plan.rounds[0].winner}`;
         const box = $('aw-certs');
+        box.classList.toggle('is-single', single);
         box.replaceChildren();
         (certs || []).forEach((c, i) => {
             const item = document.createElement('div');
             item.className = 'aw-cert-item';
-            const thumb = makeCert(c, 0.3);
+            const thumb = makeCert(c, single ? 0.5 : 0.3);
             thumb.setAttribute('role', 'img');
             thumb.setAttribute('aria-label', `${c.name} ${c.award} 상장`);
             thumb.addEventListener('click', () => this.onCert(i));

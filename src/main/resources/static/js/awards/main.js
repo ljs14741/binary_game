@@ -1,6 +1,6 @@
 /*
  * 송년회 시상식 시작점: 준비 → 무대(상마다) → 결과 를 잇고 GA 이벤트를 보냄.
- * GA: awards_start{pack, people, awards, mode} · awards_reveal{i} · awards_complete · awards_cert_save{method} · awards_send{method}
+ * GA: awards_start{pack, people, awards, mode(award·prize·part2)} · awards_reveal{i} · awards_complete · awards_cert_save{method} · awards_send{method} · awards_part2
  */
 
 import { Setup } from './setup.js';
@@ -18,7 +18,7 @@ const track = (name, params = {}) => {
 };
 
 const audio = new StageAudio();
-const setup = new Setup($('aw-setup'), window.AW_PACKS || [], showMsg);
+const setup = new Setup($('aw-setup'), window.AW_GRAND || { name: '올해의 대상', sub: '', text: '' }, window.AW_PACKS || [], showMsg);
 const stage = new Stage(audio, {
     onClose: backToSetup,
     onCert: (r) => openCert(r.index),
@@ -55,9 +55,15 @@ $('aw-again').addEventListener('click', () => {
 
 $('aw-reset').addEventListener('click', backToSetup);
 
+$('aw-part2').addEventListener('click', () => {
+    setup.startPart2();
+    backToSetup();
+    track('awards_part2');
+});
+
 async function run(cfg) {
     const plan = buildPlan(cfg);
-    track('awards_start', { pack: cfg.mode === 'award' ? cfg.pack : 'prize', people: cfg.people.length, awards: cfg.items.length, mode: cfg.mode });
+    track('awards_start', { pack: cfg.mode === 'award' ? cfg.pack : 'prize', people: cfg.people.length, awards: cfg.items.length, mode: cfg.part2 ? 'part2' : cfg.mode });
     certs = cfg.mode === 'award' ? plan.rounds.map((r) => certOf(r, plan.team)) : null;
     stage.open();
     const allText = cfg.items.map((i) => i.name + i.sub + (i.text || '')).join('') + cfg.people.join('') + cfg.team;
