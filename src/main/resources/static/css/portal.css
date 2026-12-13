@@ -237,3 +237,30 @@ html[data-theme="light"] .bw-game-portal {
     aspect-ratio: 16 / 9;
   }
 }
+
+/* 시즌 띠 (송년회 시상식). 시즌 끝나면 main.html 의 띠와 같이 지움 */
+.bw-game-portal .bw-season-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin-bottom: 1.6rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(245, 196, 81, 0.55);
+  background: radial-gradient(120% 140% at 0% 0%, #4a2f0c 0%, #1a1006 70%);
+  color: #fdf3d8;
+  text-decoration: none;
+  font-weight: 800;
+  box-shadow: 0 10px 28px rgba(217, 138, 28, 0.18);
+}
+
+.bw-game-portal .bw-season-band b {
+  color: #ffd66b;
+  font-size: 0.92rem;
+}
+
+.bw-game-portal .bw-season-band:hover {
+  border-color: #ffd66b;
+}

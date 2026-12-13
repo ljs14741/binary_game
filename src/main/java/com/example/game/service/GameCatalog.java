@@ -104,6 +104,8 @@ public final class GameCatalog {
                     "핀볼뽑기·랜덤볼뽑기 · 커피내기·점심내기·벌칙뽑기", "2026-09-21", Set.of("en", "ja")),
             new Game("/mugunghwa", "무궁화 꽃이 피었습니다", "Pick",
                     "커피내기·점심내기·벌칙뽑기 · 사다리·룰렛 대체", "2026-09-21", Set.of("en", "ja")),
+            new Game("/awards", "송년회 게임 올해의 상", "Awards",
+                    "이름만 넣으면 TV처럼 두근두근 시상식 · 상장 이미지·경품 추첨", "2026-12-13"),
             new Game("/smash", "가족같은 회사 부수기 3D", "Smash",
                     "우리 회사를 실제 지도에서 3D로 부수기 · 스트레스 해소", "2026-10-24"),
             new Game("/forgewall", "모루디펜스", "Defense",
