@@ -5,6 +5,7 @@ import com.example.game.service.GameService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.servlet.view.RedirectView;
 
 import java.time.YearMonth;
 import java.time.ZoneId;
@@ -61,11 +63,6 @@ public class GameController {
         return "game/roulette";
     }
 
-    @GetMapping("/parachute")
-    public String parachute(Model model, HttpSession session) {
-        return "game/parachute";
-    }
-
     @GetMapping("/press")
     public String press(Model model, HttpSession session) {
         return "game/press";
@@ -101,10 +98,12 @@ public class GameController {
         return "game/wasabi";
     }
 
-    @GetMapping("/omokGame")
-    public String omokGame(Model model, HttpSession session) {
-
-        return "game/omokGame";
+    // 지운 게임(낙하산·오목) 옛 주소는 메인으로 영구 이동 (검색에 남은 링크 대비)
+    @GetMapping({"/parachute", "/omokGame"})
+    public RedirectView removedGame() {
+        RedirectView view = new RedirectView("/");
+        view.setStatusCode(HttpStatus.MOVED_PERMANENTLY);
+        return view;
     }
 
     /** 점수 저장 API (게임오버 시 자동 호출) */

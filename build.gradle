@@ -12,7 +12,6 @@ java {
     sourceCompatibility = '17'
 }
 
-
 repositories {
     mavenCentral()
 }
@@ -21,40 +20,21 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.projectlombok:lombok:1.18.28'
-    implementation 'org.springframework.boot:spring-boot-starter-websocket'
-    implementation 'org.testng:testng:7.1.0'
     providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
 
-    // log
+    // Lombok
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
     testCompileOnly 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.projectlombok:lombok'
 
-    implementation("com.squareup.okhttp3:okhttp:4.9.1")
-    implementation group: 'org.json', name: 'json', version: '20200518'
-
-    implementation 'com.auth0:java-jwt:4.3.0'
-
     // db
     implementation 'com.mysql:mysql-connector-j'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 
-    implementation 'org.apache.httpcomponents.client5:httpclient5'
-    implementation 'org.apache.httpcomponents:httpcore'
-    implementation 'org.apache.tomcat.embed:tomcat-embed-jasper'
-    implementation 'com.google.code.gson:gson:2.9.0'
-
-    implementation 'org.jsoup:jsoup:1.14.3'
-
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
-
-    implementation 'org.seleniumhq.selenium:selenium-java:4.14.1'
-    implementation 'org.seleniumhq.selenium:selenium-chrome-driver:4.14.1'
-
-    implementation 'nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect'
 
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
 }
