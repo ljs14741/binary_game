@@ -2,27 +2,27 @@
 <html lang="ko" th:lang="${lang}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <!--/* 다국어: 글자는 i18n/messages*.properties 의 pinball.* 키. /en/pinball, /ja/pinball. Phaser 캔버스 글자는 아래 window.PINBALL_I18N 으로 넘긴다 */-->
-    <title th:text="#{pinball.meta.title}">핀볼룰렛 랜덤공뽑기 – 핀볼뽑기·랜덤볼뽑기·커피내기·점심내기 | Binary World</title>
+    <title th:text="#{pinball.meta.title}">핀볼룰렛 랜덤공뽑기 – 이름만 넣으면 끝까지 모르는 커피내기 추첨 | Binary World</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" th:content="#{pinball.meta.description}" content="핀볼룰렛 랜덤공뽑기! 공이 떨어지는 핀볼뽑기·랜덤볼뽑기·랜덤핀볼룰렛으로 커피내기·점심내기·벌칙뽑기. 사다리타기·룰렛 대신 최대 30명 공정 추첨. 무료.">
+    <meta name="description" th:content="#{pinball.meta.description}" content="이름을 넣고 시작을 누르면 공이 핀에 튕기며 떨어지고, 마지막 순간까지 1등·꼴찌를 아무도 몰라요. 커피내기·점심내기·벌칙뽑기를 최대 30명까지, 가입·설치 없이 폰에서 바로 무료로.">
     <meta name="keywords" th:content="#{pinball.meta.keywords}" content="핀볼룰렛, 랜덤공뽑기, 랜덤볼뽑기, 핀볼뽑기, 핀볼뽑기게임, 랜덤핀볼룰렛, 공뽑기, 랜덤공, 룰렛뽑기, 커피내기게임, 점심내기, 벌칙뽑기, 사다리타기, 제비뽑기, Binary World">
     <meta name="robots" content="index, follow">
     <meta name="author" content="Binary World">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:title" th:content="#{pinball.meta.ogTitle}" content="핀볼룰렛 랜덤공뽑기 – 핀볼뽑기·커피내기·점심내기 | Binary World">
-    <meta property="og:description" th:content="#{pinball.meta.ogDescription}" content="랜덤공뽑기·핀볼뽑기·랜덤볼뽑기로 커피내기·점심내기·벌칙뽑기! 사다리·룰렛 대신 무료 핀볼룰렛.">
+    <meta property="og:title" th:content="#{pinball.meta.ogTitle}" content="핀볼룰렛 – 오늘 커피는 누가 살까? 공이 정해 줘요 | Binary World">
+    <meta property="og:description" th:content="#{pinball.meta.ogDescription}" content="이름 넣고 공을 떨어뜨리면 1등·꼴찌가 끝까지 엎치락뒤치락. 커피내기·점심내기·벌칙뽑기용 무료 핀볼룰렛, 설치 없이 바로 시작.">
     <meta property="og:image" content="https://game.binaryworld.kr/img/pinball.png">
     <meta property="og:url" th:content="${canonicalUrl}" content="https://game.binaryworld.kr/pinball">
     <meta property="og:locale" th:content="${lang == 'ko' ? 'ko_KR' : (lang == 'ja' ? 'ja_JP' : 'en_US')}" content="ko_KR">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" th:content="#{pinball.meta.ogTitle}" content="핀볼룰렛 랜덤공뽑기 – 핀볼뽑기·커피내기 | Binary World">
-    <meta name="twitter:description" th:content="#{pinball.meta.ogDescription}" content="랜덤공뽑기·핀볼뽑기·랜덤볼뽑기! 커피내기·점심내기·벌칙뽑기용 무료 핀볼룰렛.">
+    <meta name="twitter:title" th:content="#{pinball.meta.ogTitle}" content="핀볼룰렛 – 오늘 커피는 누가 살까? 공이 정해 줘요 | Binary World">
+    <meta name="twitter:description" th:content="#{pinball.meta.ogDescription}" content="이름 넣고 공을 떨어뜨리면 1등·꼴찌가 끝까지 엎치락뒤치락. 커피내기·점심내기·벌칙뽑기용 무료 핀볼룰렛, 설치 없이 바로 시작.">
     <meta name="twitter:image" content="https://game.binaryworld.kr/img/pinball.png">
 
     <!-- 기본 파비콘 -->
