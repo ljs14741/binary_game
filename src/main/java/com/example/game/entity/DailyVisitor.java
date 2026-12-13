@@ -11,12 +11,12 @@ import java.time.LocalDate;
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor
-@Entity(name = "daily_visitors") // 매핑될 테이블명
+@Entity(name = "daily_visitors")
 public class DailyVisitor {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id") // 컬럼명과 동일하게 명시
+    @Column(name = "id")
     private Long id;
 
     @Column(name = "page_name", nullable = false)

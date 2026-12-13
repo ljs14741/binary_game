@@ -325,7 +325,7 @@
 
 /* ── 정적 구간 ──
    쏘는 순간 심장박동이 멎는다. 소리가 멈추면 화면도 같이 멈춰야 한다 —
-   무음인데 테두리만 계속 뛰면 클럭이 어긋난 것처럼 보인다 (규격 8-4). */
+   무음인데 테두리만 계속 뛰면 클럭이 어긋난 것처럼 보인다. */
 .bw-roul-tag.is-hushed,
 .bw-roul-stage.is-hushed {
   animation: none !important;

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// 공용 복사본: binaryworld·game·vote·food·quiz·face 6곳 같이 고침 (같은 Guestbook·방문자 테이블을 씀)
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/guestbook")
@@ -16,20 +17,17 @@ public class GuestbookController {
 
     private final GuestbookService guestbookService;
 
-    // 글 등록
     @PostMapping
     public ResponseEntity<Void> create(@RequestBody GuestbookDTO dto) {
         guestbookService.create(dto);
         return ResponseEntity.ok().build();
     }
 
-    // 전체 목록 조회
     @GetMapping
     public ResponseEntity<List<GuestbookDTO>> getAll() {
         return ResponseEntity.ok(guestbookService.getAll());
     }
 
-    // 글 삭제
     @DeleteMapping("/{id}")
     public ResponseEntity<?> delete(@PathVariable Long id, @RequestParam String password) {
         boolean deleted = guestbookService.delete(id, password);

@@ -55,7 +55,7 @@ export const SPECIES = {
 export const SHOP_SPECIES = ['gentoo', 'chinstrap', 'emperor', 'macaroni', 'rainbow'];
 
 // 천적. reward 는 쓰러뜨리면 떨구는 보물상자 값
-/* 체력: 2026-09-24 사용자 피드백 "너무 쉽게 죽음" → 일반 약 1.5배, 보스 약 1.65배.
+/* 체력은 "너무 쉽게 죽음" 피드백 뒤 일반 약 1.5배, 보스 약 1.65배로 올린 값.
  * 움직임: skua 는 수면 위를 돌다 급강하(dive), seal 은 지그재그(zigzag), shark 는 빙빙 돌다 겨냥 → 직선 돌격(charge).
  * aimFor 는 돌진 전 빨간 예고선 시간. rageAt 대 맞으면 잠깐 화나서 빨라지고 안 밀림 */
 export const PREDATORS = {
@@ -107,7 +107,7 @@ export const HATCH = [
 /* 레벨. eggs 는 황금알 조각 세 개 값. 보스 레벨은 조각 두 개를 사면 보스가 오고, 쓰러뜨리면 마지막 조각을 떨굼.
  * trait 은 판 특징(TRAITS). pred.first 첫 침입 시각, pred.every 다음 침입까지 [최소, 최대], pred.kinds 나올 수 있는 천적.
  * par 는 금메달 기준 시간(초). 은메달은 1.5배, 그 뒤로는 동메달.
- * 2026-09-24 판 길이 단축 + 판 특징·이벤트·새 천적·체력 상향 반영: 봇 합계 약 90분 (사람 약 1.9시간).
+ * 전체 판 길이: 봇 합계 약 90분 (사람 약 1.9시간).
  * 조각 값은 봇 조정. 첫 조각 ≥ 펭귄 3마리 값, 일반 판끼리 (코인값 배율 감안) 오름차순. par 는 판별 봇 시간 올림
  */
 export const LEVELS = [

@@ -151,20 +151,6 @@ window.onload = function() {
         // 타이머 텍스트
         timerText = this.add.text(16, 16, 'Time: 0', { fontSize: '32px', fill: '#FFF' });
 
-        // 게임 오버 텍스트
-        // gameOverText = this.add.text(this.cameras.main.width / 2 - 100, this.cameras.main.height / 2 - 50, 'Game Over', { fontSize: '32px', fill: '#FFF' }).setVisible(false);
-
-        // 다시하기 버튼 생성
-        // restartButton = this.add.text(this.cameras.main.width / 2 - 50, this.cameras.main.height / 2, 'Restart', { fontSize: '32px', fill: '#FFF' }).setInteractive().setVisible(false);
-        // restartButton.on('pointerdown', () => {
-        //     this.scene.restart();
-        //     gameOver = false;
-        //     startTime = this.time.now;
-        //     enemySpeed = 100;
-        //     spawnInterval = 1000;
-        //     totalPausedTime = 0;
-        // });
-
         // 게임 시작 시간 기록
         startTime = this.time.now;
 

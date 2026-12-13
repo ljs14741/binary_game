@@ -124,9 +124,6 @@ public final class GameCatalog {
                     "뽑기 운으로 막는 랜덤 타워 디펜스", "2026-09-21", Set.of("en", "ja")),
             new Game("/dodge", "총알 피하기", "Arcade",
                     "랭킹 도전 · 오래 버틸수록 빨라지는 생존 아케이드", "2026-09-21", Set.of("en", "ja"))
-            // 숨김
-            // new Game("/parachute", "낙하산", "Nerve",
-            //         "늦게 펼수록 이긴다 · 혼자 기록 도전 · 담력 복불복", "2026-09-01"),
     );
 
     /** 메인 "내기·복불복" 묶음. {@link #GAMES} 순서 */

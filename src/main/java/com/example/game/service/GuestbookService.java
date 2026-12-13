@@ -12,13 +12,13 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+// 공용 복사본: binaryworld·game·vote·food·quiz·face 6곳 같이 고침 (같은 Guestbook·방문자 테이블을 씀)
 @Service
 @RequiredArgsConstructor
 public class GuestbookService {
 
     private final GuestbookRepository guestbookRepository;
 
-    // 등록
     public void create(GuestbookDTO dto) {
         Guestbook guestbook = Guestbook.builder()
                 .nickname(dto.getNickname())
@@ -42,7 +42,6 @@ public class GuestbookService {
                 .collect(Collectors.toList());
     }
 
-    // 삭제
     public boolean delete(Long id, String password) {
         return guestbookRepository.findById(id)
                 .filter(g -> GuestbookPassword.matches(password, g.getPassword()))

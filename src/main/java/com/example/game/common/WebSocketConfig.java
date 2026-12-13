@@ -20,8 +20,5 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     public void registerStompEndpoints(StompEndpointRegistry registry) {
 
         registry.addEndpoint("/ws").setAllowedOrigins("https://game.binaryworld.kr").withSockJS();
-//        registry.addEndpoint("/ws").withSockJS();
-//        registry.addEndpoint("/ws").setAllowedOrigins("*").withSockJS();
-//        registry.addEndpoint("/ws").setAllowedOrigins("http://43.202.42.185").withSockJS();
     }
 }

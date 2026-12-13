@@ -75,7 +75,6 @@ public class RequestUpbitURL {
 
         String authenticationToken = "Bearer " + jwtToken;
 
-//        String body = "";
         try {
             CloseableHttpClient client = HttpClientBuilder.create().build();
             HttpGet request = new HttpGet(serverUrl + "/v1/accounts");

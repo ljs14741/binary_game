@@ -14,12 +14,11 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/api/guestbook/**", "/api/smash/**")  // ✅ 해당 경로만 CSRF 무시
+                        .ignoringRequestMatchers("/api/guestbook/**", "/api/smash/**")  // JS 가 부르는 API 라 CSRF 검사 뺌
                 )
                 .authorizeRequests(authorizeRequests -> authorizeRequests
                         .anyRequest().permitAll()  // 모든 요청을 인증 없이 허용
                 );
-//                .csrf().disable();  // 개발 편의를 위해 CSRF 보호 비활성화
 
         return http.build();
     }
