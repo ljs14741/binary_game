@@ -72,10 +72,18 @@
     <p class="game-desc" th:utext="#{purrlanche.ui.lead}">레벨업마다 무기 카드를 골라 보스방까지 달리세요.</p>
 
     <!--/* 게임 박스. 폰은 세로(9:16, 게임 720x1280), PC 는 가로(16:9, 1600x900) — 게임이 iframe 비율을 보고 배치를 고름. 광고는 이 박스 밖에만 */-->
-    <div class="bw-pr-stage">
+    <div class="bw-pr-stage" id="pr-stage">
+        <!--/* 전체화면일 때만 보이는 위쪽 띠 (static/js/game-frame-fs.js). 게임 위에 겹치지 않음 */-->
+        <div class="bw-fs-top"><button type="button" class="bw-fs-btn" data-fs-exit th:text="#{common.fs.exit}">✕ 전체화면 나가기</button></div>
         <iframe id="pr-frame" th:src="${playUrl + '?lang=' + lang}" src="/forgewall-play/purrlanche/?lang=ko"
                 th:title="#{purrlanche.ui.frame}" title="냥사태 게임 화면"
                 allow="fullscreen; autoplay" allowfullscreen loading="eager"></iframe>
+    </div>
+    <!--/* 전체화면 버튼. Fullscreen API 없는 브라우저(아이폰 사파리 등)에선 hidden 그대로 */-->
+    <div class="bw-fs-row">
+        <button type="button" class="bw-fs-btn" data-fs-toggle data-fs-target="pr-stage" aria-pressed="false" hidden
+                th:attr="data-label-enter=#{common.fs.enter},data-label-exit=#{common.fs.exit}"
+                data-label-enter="⛶ 전체화면" data-label-exit="✕ 전체화면 나가기" th:text="#{common.fs.enter}">⛶ 전체화면</button>
     </div>
 
     <div th:replace="~{fragments/share :: shareBar}"></div>
@@ -114,6 +122,7 @@
         if (typeof gtag === 'function') gtag('event', d.name, p);
     });
 </script>
+<script th:src="@{/js/game-frame-fs.js}" src="/js/game-frame-fs.js" defer></script>
 <script src="https://binaryworld.kr/common/header.js" defer></script>
 <script src="https://binaryworld.kr/common/footer.js" defer></script>
 <script src="https://binaryworld.kr/common/guestbook.js" defer></script>
