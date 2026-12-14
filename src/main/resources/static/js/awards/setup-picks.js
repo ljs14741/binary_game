@@ -59,7 +59,7 @@ export function renderPrizeRows(box, prizes, onChange, onCountChange) {
         const step = el('div', 'aw-step');
         const minus = el('button', 'aw-move', '−');
         const plus = el('button', 'aw-move', '+');
-        const num = el('span', 'aw-step-num', `${p.count}명`);
+        const num = el('span', 'aw-step-num', `${p.count}명 당첨`);
         minus.type = plus.type = 'button';
         minus.setAttribute('aria-label', `${i + 1}등 인원 줄이기`);
         plus.setAttribute('aria-label', `${i + 1}등 인원 늘리기`);

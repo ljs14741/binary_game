@@ -291,7 +291,8 @@ export class Setup {
             const empty = s.prizes.findIndex((p) => !p.name.trim());
             if (empty >= 0) return { text: '경품 이름을 적어 주세요', at: $('aw-prize-list').children[empty] };
             const total = s.prizes.reduce((a, p) => a + p.count, 0);
-            if (!s.multi && total > people.length) return { text: '경품 인원이 후보자보다 많아요', at: $('aw-prize-list') };
+            // 전원 당첨은 추첨이 아님: 인원을 후보자 수로 착각하는 경우가 있었음
+            if (!s.multi && total >= people.length) return { text: '당첨 인원이 후보자 수와 같거나 많아요', at: $('aw-prize-list') };
             return null;
         }
         const items = this.awardItems(people);
