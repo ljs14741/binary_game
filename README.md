@@ -20,6 +20,7 @@ master 에 push → Jenkins `binaryworld-game` 잡이 `./gradlew clean build -x 
 | 스매시 (실제 지도 부수기) | `/smash`, `/api/smash/...` | `controller/SmashController` · `service/smash/` (집계 SQL 이라 JPA 대신 JdbcTemplate) · SQL `resources/db/*.sql` · `js/smash/` |
 | 송년회 시상식 (올해의 상·경품 추첨, 서버 저장 없음) | `/awards` | `controller/AwardsController` · 상 목록 `service/AwardPack` · `templates/game/awards.html`(+`awards-guide.html`) · `css/awards*.css` · `js/awards/` (setup 준비 화면, plan 후보·시간표, stage 무대 연출, audio 합성 소리, cert 상장 캔버스) |
 | 모루디펜스 | `/forgewall` | `controller/ForgewallController` (게임 본체는 이 저장소에 없음, 아래 '알아 둘 것') |
+| 냥사태 | `/purrlanche` | `controller/PurrlancheController` (게임 본체는 이 저장소에 없음, 아래 '알아 둘 것') |
 | 점수·랭킹 | `POST /api/scores`, `/api/scores/leaderboards` | `GameController` · `service/GameService` · `entity/GameScore` |
 | 영어·일본어 주소 | `/en/{게임}` `/ja/{게임}` | `config/LocalePrefixFilter`·`PathLocaleResolver` · 문구 `resources/i18n/messages*.properties` |
 | 공용 조각 (공유 버튼·다른 게임·언어) | - | `templates/fragments/share.html`·`other-games.html`·`i18n.html` |
@@ -33,6 +34,7 @@ master 에 push → Jenkins `binaryworld-game` 잡이 `./gradlew clean build -x 
 - 새 게임을 목록에 올리려면 `service/GameCatalog` 에 한 줄, `GameController` 에 주소 한 줄, 템플릿·CSS·JS 를 추가함
 - Phaser 가 두 버전 있음: `js/phaser.min.js`(3.80, 예전 게임 dodge·kimchi·mugunghwa·pinball·horserace) 와 `js/phaser-3.90.min.js`(rhythm·penguin). 올리려면 예전 게임 동작을 다시 확인해야 함
 - 모루디펜스 게임 빌드는 그림 라이선스 때문에 공개 저장소에 안 올림. 서버 `/srv/forgewall` 에 두고 Caddy 가 `/forgewall-play/` 로 서빙, 이 사이트는 iframe 으로 부름
+- 냥사태도 같은 이유로 게임 빌드가 저장소 밖. 지금은 임시로 Caddy 가 `/forgewall-play/purrlanche/` 로 서빙. 옮기면 `application.yml` 의 `purrlanche.play-url` 과 `GameCatalog` 카드 주소·템플릿 og 그림 주소를 바꿈
 - 방명록·방문자 클래스는 binaryworld·game·vote·food·quiz·face 6곳에 같은 내용으로 복사돼 있음. **고칠 때 6곳을 같이 고침** (같은 `Guestbook` 테이블을 씀)
 - header·footer·방명록 화면·서비스 디자인은 `binaryworld.kr/common/` 의 공용 파일을 불러 씀 (binaryworld 저장소)
 

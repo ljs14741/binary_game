@@ -23,7 +23,7 @@ class GameCatalogTest {
         return p;
     }
 
-    // 결과 카드 추천 짝: 양쪽 다 목록에 있는 게임이고, 자기 자신이나 회사 부수기·모루디펜스는 아님
+    // 결과 카드 추천 짝: 양쪽 다 목록에 있는 게임이고, 자기 자신이나 회사 부수기·모루디펜스·냥사태는 아님
     @Test
     void nextAfterResultPointsToRealBetGame() {
         for (Map.Entry<String, String> e : GameCatalog.NEXT_AFTER_RESULT.entrySet()) {
@@ -35,6 +35,7 @@ class GameCatalogTest {
         }
         assertNull(GameCatalog.nextAfterResult("/smash"));
         assertNull(GameCatalog.nextAfterResult("/forgewall"));
+        assertNull(GameCatalog.nextAfterResult("/purrlanche"));
         assertNull(GameCatalog.nextAfterResult(null));
         assertEquals("/mugunghwa", GameCatalog.nextAfterResult("/horserace").path());
     }

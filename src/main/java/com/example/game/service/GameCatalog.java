@@ -81,13 +81,18 @@ public final class GameCatalog {
      * 나중에 도구가 생기면 WebP 로 다시 구워 여기서 지우면 된다.
      */
     /** 혼자 즐기는 게임 (키우기·리듬·아케이드). 메인에서 "내기·복불복"과 나눠 보여줌. 여기 없는 건 전부 내기·복불복 */
-    static final Set<String> SOLO = Set.of("/penguin", "/rhythm", "/kimchi", "/dodge", "/smash", "/forgewall");
+    static final Set<String> SOLO = Set.of("/penguin", "/rhythm", "/kimchi", "/dodge", "/smash", "/forgewall", "/purrlanche");
 
-    /** 카드 그림이 이 저장소 밖에 있는 게임. 모루디펜스는 그림 키트 라이선스상 게임 그림을 공개 저장소에 못 올려서 게임 빌드(/forgewall-play/)에 같이 둠 */
-    static final Map<String, String> EXTERNAL_CARDS = Map.of("/forgewall", "/forgewall-play/promo/card.png?v=2");
+    /**
+     * 카드 그림이 이 저장소 밖에 있는 게임. 모루디펜스·냥사태는 그림 키트 라이선스상 게임 그림을 공개 저장소에 못 올려서 게임 빌드에 같이 둠.
+     * 냥사태는 임시로 /forgewall-play/purrlanche/ 에 있음 — /purrlanche-play/ 로 옮기면 여기도 바꿈
+     */
+    static final Map<String, String> EXTERNAL_CARDS = Map.of(
+            "/forgewall", "/forgewall-play/promo/card.png?v=2",
+            "/purrlanche", "/forgewall-play/purrlanche/promo/card.png?v=1");
 
     /** 메인 맨 위 "새로 나온 게임" 칸. 새 게임이 나오면 여기만 바꿈. 아래 묶음에도 그대로 나옴 */
-    public static final String FEATURED = "/forgewall";
+    public static final String FEATURED = "/purrlanche";
 
     static final Set<String> PNG_CARDS = Set.of("/roulette", "/wheel", "/rhythm", "/press", "/pinball", "/penguin", "/smash");
 
@@ -108,6 +113,8 @@ public final class GameCatalog {
                     "경품 추첨 프로그램 · 대상 발표도 TV 시상식처럼 두근두근", "2026-12-13"),
             new Game("/smash", "가족같은 회사 부수기 3D", "Smash",
                     "우리 회사를 실제 지도에서 3D로 부수기 · 스트레스 해소", "2026-10-24"),
+            new Game("/purrlanche", "냥사태", "Action",
+                    "고양이 영웅으로 잿빛 길을 뚫고 보스방까지 · 레벨업마다 무기 카드 조합 · 무료 3스테이지", "2026-12-14", Set.of("en")),
             new Game("/forgewall", "모루디펜스", "Defense",
                     "성벽 위 무기를 망치로 강화 · +10 부터 실패하면 0강 · 강화 디펜스", "2026-12-12", Set.of("en")),
             new Game("/rhythm", "뿌셔뿌셔 리듬게임", "Rhythm",

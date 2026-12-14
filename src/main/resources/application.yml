@@ -70,6 +70,12 @@ forgewall:
   ads-enabled: true
   play-url: /forgewall-play/
 
+# 냥사태 페이지. ads-enabled 는 모루디펜스와 같음 (환경변수 PURRLANCHE_ADS_ENABLED=false 도 됨)
+# play-url 은 임시 위치(모루디펜스 빌드 폴더 안). /purrlanche-play/ 로 옮기면 이 줄만 바꿈
+purrlanche:
+  ads-enabled: true
+  play-url: /forgewall-play/purrlanche/
+
 file:
 #  upload-dir: C:/workspace/uploads/
   upload-dir: /home/uploads/
