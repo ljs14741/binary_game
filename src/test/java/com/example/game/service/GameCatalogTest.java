@@ -55,4 +55,18 @@ class GameCatalogTest {
             }
         }
     }
+
+    // "다른 게임" 맨 앞: 냥사태 → 모루디펜스 고정, 자기 페이지에선 자기만 빠지고 나머지가 앞으로
+    @Test
+    void othersPinNewAndForgewallFirst() {
+        var list = GameCatalog.others("/horserace", 8);
+        assertEquals("/purrlanche", list.get(0).path());
+        assertEquals("/forgewall", list.get(1).path());
+        var onForge = GameCatalog.others("/forgewall", 8);
+        assertEquals("/purrlanche", onForge.get(0).path());
+        assertTrue(onForge.stream().noneMatch(g -> g.path().equals("/forgewall")));
+        var onPurr = GameCatalog.others("/purrlanche", 8);
+        assertEquals("/forgewall", onPurr.get(0).path());
+        assertEquals(8, list.size());
+    }
 }

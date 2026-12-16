@@ -94,6 +94,12 @@ public final class GameCatalog {
     /** 메인 맨 위 "새로 나온 게임" 칸. 새 게임이 나오면 여기만 바꿈. 아래 묶음에도 그대로 나옴 */
     public static final String FEATURED = "/purrlanche";
 
+    /**
+     * "다른 게임" 섹션 맨 앞에 이 순서로 고정. FEATURED 다음에 모루디펜스 — 냥사태를 새 게임으로 올리며 모루디펜스가 밀려나
+     * 다시 앞에 둠(2026-12-16, 사장 확정: 들어온 사람의 판 수가 많아 노출을 늘림)
+     */
+    static final List<String> PINNED_OTHERS = List.of(FEATURED, "/forgewall");
+
     static final Set<String> PNG_CARDS = Set.of("/roulette", "/wheel", "/rhythm", "/press", "/pinball", "/penguin", "/smash");
 
     /**
@@ -194,22 +200,22 @@ public final class GameCatalog {
      */
     public static List<Game> others(String currentPath, int limit) {
         List<Game> rest = new ArrayList<>(GAMES.size());
-        Game featured = null;
+        List<Game> pinned = new ArrayList<>(PINNED_OTHERS.size());
+        for (String p : PINNED_OTHERS) {
+            Game g = byPath(p);
+            if (g != null && !p.equals(currentPath)) {
+                pinned.add(g);
+            }
+        }
         for (Game g : GAMES) {
-            if (g.path().equals(currentPath)) {
+            if (g.path().equals(currentPath) || PINNED_OTHERS.contains(g.path())) {
                 continue;
             }
-            if (g.path().equals(FEATURED)) {
-                featured = g;
-            } else {
-                rest.add(g);
-            }
+            rest.add(g);
         }
-        // 새로 나온 게임은 맨 앞에 고정
-        if (featured != null) {
-            rest.add(0, featured);
-        }
-        int fixed = Math.min(FIXED_OTHERS + (featured != null ? 1 : 0), rest.size());
+        // 새로 나온 게임·반응 좋은 게임은 맨 앞에 고정
+        rest.addAll(0, pinned);
+        int fixed = Math.min(FIXED_OTHERS + pinned.size(), rest.size());
         Collections.shuffle(rest.subList(fixed, rest.size()));
         return rest.size() > limit ? rest.subList(0, limit) : rest;
     }
