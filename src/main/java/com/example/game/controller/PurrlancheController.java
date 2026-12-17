@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * 냥사태(Purrlanche) 페이지.
@@ -23,9 +24,11 @@ public class PurrlancheController {
     private String playUrl;
 
     @GetMapping("/purrlanche")
-    public String purrlanche(Model model) {
+    public String purrlanche(Model model, @RequestParam(value = "daily", required = false) String daily) {
         model.addAttribute("adsEnabled", adsEnabled);
         model.addAttribute("playUrl", playUrl);
+        // 오늘의 산책 공유 링크(/purrlanche?daily=1)로 오면 게임에도 넘겨 바로 그 창을 엶
+        model.addAttribute("dailyParam", "1".equals(daily) ? "&daily=1" : "");
         return "game/purrlanche";
     }
 }
