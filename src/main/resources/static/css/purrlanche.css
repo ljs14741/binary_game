@@ -33,7 +33,8 @@
 @supports (aspect-ratio: 1) {
   .bw-pr-stage { max-width: calc((100dvh - 120px) * 9 / 16); }
   @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
-    .bw-pr-stage { max-width: calc((100vh - 140px) * 16 / 9); }
+    /* 양옆에 자동광고 세로 띠(약 160px)가 뜰 자리를 비워 둠 — 안 비우면 노트북 화면에서 띠가 게임 가장자리를 덮음 */
+    .bw-pr-stage { max-width: min(calc((100vh - 140px) * 16 / 9), calc(100vw - 380px)); }
   }
 }
 
