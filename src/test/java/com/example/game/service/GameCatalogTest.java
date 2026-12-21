@@ -40,12 +40,27 @@ class GameCatalogTest {
         assertEquals("/mugunghwa", GameCatalog.nextAfterResult("/horserace").path());
     }
 
+    // 결과 카드 우리 게임 끼워 넣기: 반은 고정 짝, 반은 모루디펜스·냥사태. 고정 짝 없는 게임은 계속 null
+    @Test
+    void pickAfterResultMixesSoloPromo() {
+        assertEquals("/mugunghwa", GameCatalog.pickAfterResult("/horserace", 0.9, 0.1).path());
+        assertEquals("/purrlanche", GameCatalog.pickAfterResult("/horserace", 0.1, 0.1).path());
+        assertEquals("/forgewall", GameCatalog.pickAfterResult("/horserace", 0.1, 0.9).path());
+        assertEquals("/forgewall", GameCatalog.pickAfterResult("/pinball", 0.0, 0.999999).path());
+        assertNull(GameCatalog.pickAfterResult("/forgewall", 0.1, 0.1));
+        assertNull(GameCatalog.pickAfterResult("/smash", 0.1, 0.1));
+        assertNull(GameCatalog.pickAfterResult(null, 0.1, 0.1));
+        for (String p : GameCatalog.SOLO_PROMO) assertNotNull(GameCatalog.byPath(p), p);
+    }
+
     // 추천 게임 이름이 세 언어 파일에 다 있어야 결과 카드에 ??키?? 가 안 뜸
     @Test
     void nextGameNamesExistInEveryLanguage() throws Exception {
         for (String file : new String[]{"messages.properties", "messages_en.properties", "messages_ja.properties"}) {
             Properties p = messages(file);
-            for (String target : GameCatalog.NEXT_AFTER_RESULT.values()) {
+            java.util.List<String> targets = new java.util.ArrayList<>(GameCatalog.NEXT_AFTER_RESULT.values());
+            targets.addAll(GameCatalog.SOLO_PROMO);
+            for (String target : targets) {
                 String key = "common.result.name." + target.substring(1);
                 assertNotNull(p.getProperty(key), file + " " + key);
             }

@@ -120,7 +120,7 @@ public final class GameCatalog {
             new Game("/smash", "가족같은 회사 부수기 3D", "Smash",
                     "우리 회사를 실제 지도에서 3D로 부수기 · 스트레스 해소", "2026-10-24"),
             new Game("/purrlanche", "냥사태", "Action",
-                    "고양이 영웅으로 잿빛 길을 뚫고 보스방까지 · 레벨업마다 무기 카드 조합 · 무료 3스테이지", "2026-12-14", Set.of("en")),
+                    "고양이 영웅으로 잿빛 길을 뚫고 보스방까지 · 레벨업마다 무기 카드 조합 · 무료 5스테이지·엔딩", "2026-12-14", Set.of("en")),
             new Game("/forgewall", "모루디펜스", "Defense",
                     "성벽 위 무기를 망치로 강화 · +10 부터 실패하면 0강 · 강화 디펜스", "2026-12-12", Set.of("en")),
             new Game("/rhythm", "뿌셔뿌셔 리듬게임", "Rhythm",
@@ -182,9 +182,26 @@ public final class GameCatalog {
             "/press", "/wasabi"
     );
 
-    /** 결과 카드에 추천할 다음 게임. 없으면 null */
+    /** 결과 카드에 추천할 다음 게임 (고정 짝). 없으면 null */
     public static Game nextAfterResult(String currentPath) {
         return currentPath == null ? null : byPath(NEXT_AFTER_RESULT.get(currentPath));
+    }
+
+    /**
+     * 결과 카드 추천 줄에 가끔 끼워 넣는 우리 게임 (2026-12-21 사장 결정: 모루디펜스·냥사태는 들어오는 길이 없음 → 사이트 안 트래픽으로 보냄).
+     * 고정 짝이 있는 내기 게임에서만, 요청마다 SOLO_PROMO_SHARE 확률로 이 중 하나를 고름. E30 의 rec on/off 비교는 그대로 됨(추천 줄 유무만 다름)
+     */
+    static final List<String> SOLO_PROMO = List.of("/purrlanche", "/forgewall");
+    static final double SOLO_PROMO_SHARE = 0.5;
+
+    /** 이번 요청에 띄울 다음 게임. r1 < SOLO_PROMO_SHARE 면 우리 게임(r2 로 하나), 아니면 고정 짝. 고정 짝이 없는 게임은 null */
+    public static Game pickAfterResult(String currentPath, double r1, double r2) {
+        Game fixed = nextAfterResult(currentPath);
+        if (fixed == null || r1 >= SOLO_PROMO_SHARE) {
+            return fixed;
+        }
+        Game g = byPath(SOLO_PROMO.get(Math.min(SOLO_PROMO.size() - 1, (int) (r2 * SOLO_PROMO.size()))));
+        return g != null ? g : fixed;
     }
 
     /** "다른 게임" 섹션에서 늘 맨 앞에 두는 개수. 현재 게임을 뺀 목록의 앞에서부터 센다 */

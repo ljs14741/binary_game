@@ -104,8 +104,18 @@ public class GameCatalogAdvice {
     /** 결과 카드 "이것도 해볼래?" 다음 게임. 내기 게임 8개만 있고 나머지는 null */
     @ModelAttribute("resultNext")
     public GameCatalog.Game resultNext(HttpServletRequest request) {
-        return GameCatalog.nextAfterResult(request.getRequestURI());
+        // 한 요청 안에서 이름·주소가 같은 게임을 가리키게 한 번만 고름 (resultNextUrl 도 이걸 부름)
+        Object done = request.getAttribute(RESULT_NEXT_ATTR);
+        if (done != null) {
+            return done instanceof GameCatalog.Game g ? g : null;
+        }
+        java.util.concurrent.ThreadLocalRandom rnd = java.util.concurrent.ThreadLocalRandom.current();
+        GameCatalog.Game next = GameCatalog.pickAfterResult(request.getRequestURI(), rnd.nextDouble(), rnd.nextDouble());
+        request.setAttribute(RESULT_NEXT_ATTR, next != null ? next : Boolean.FALSE);
+        return next;
     }
+
+    private static final String RESULT_NEXT_ATTR = "bw.resultNext";
 
     /** 다음 게임 주소. 지금 언어 번역이 있으면 그 언어 주소로 (/en/horserace) */
     @ModelAttribute("resultNextUrl")
