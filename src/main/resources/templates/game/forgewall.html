@@ -71,8 +71,9 @@
     <h1 class="game-title" th:text="#{forgewall.ui.title}">모루디펜스</h1>
     <p class="game-desc" th:utext="#{forgewall.ui.lead}">무기를 성벽에 놓고 <strong>망치로 강화</strong>하세요. +10부터는 실패하면 0강으로 돌아갑니다.</p>
 
-    <!--/* 게임 박스. 폰은 세로(9:16), PC 는 가로(16:9) — 게임이 iframe 비율을 보고 배치를 고름. 광고는 이 박스 밖에만 */-->
-    <div class="bw-fw-stage" id="fw-stage">
+    <!--/* 게임 박스. 폰은 세로(9:16), PC 는 가로(16:9) — 게임이 iframe 비율을 보고 배치를 고름. 광고는 이 박스 밖에만.
+        google-side-rail-overlap=false: 양옆 자동광고 세로 띠가 이 박스를 덮지 못하게 하는 애드센스 공식 표시 */-->
+    <div class="bw-fw-stage" id="fw-stage" google-side-rail-overlap="false">
         <!--/* 전체화면일 때만 보이는 위쪽 띠 (static/js/game-frame-fs.js). 게임 위에 겹치지 않음 */-->
         <div class="bw-fs-top"><button type="button" class="bw-fs-btn" data-fs-exit th:text="#{common.fs.exit}">✕ 전체화면 나가기</button></div>
         <iframe id="fw-frame" th:src="${playUrl + '?lang=' + lang + dailyParam}" src="/forgewall-play/?lang=ko"
