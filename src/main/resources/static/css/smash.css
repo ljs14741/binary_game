@@ -255,9 +255,23 @@
 }
 
 /* ── 설명 본문 ── */
-.bw-smash-help { margin-top: 1.5rem; line-height: 1.7; }
-.bw-smash-help h2 { font-size: 1.15rem; margin: 1.4rem 0 .5rem; }
-.bw-smash-help li { margin: .25rem 0; }
+.bw-smash-help {
+  margin-top: 1.5rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--bw-border);
+  border-radius: 0.9rem;
+  background: var(--bw-surface);
+  color: var(--bw-muted);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.bw-smash-help h2 { margin: 1.2rem 0 0.4rem; color: var(--bw-text); font-size: 1.05rem; }
+.bw-smash-help h2:first-child { margin-top: 0; }
+.bw-smash-help p { margin: 0; }
+.bw-smash-help p + p { margin-top: 0.5rem; }
+.bw-smash-help ol, .bw-smash-help ul { margin: 0; padding-left: 1.3rem; }
+.bw-smash-help li + li { margin-top: 0.3rem; }
+.bw-smash-help strong { color: var(--bw-text); }
 
 
 /* ── 검색·로딩 ── */

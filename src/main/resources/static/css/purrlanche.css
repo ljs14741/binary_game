@@ -50,12 +50,20 @@
 .bw-pr-help {
   max-width: 760px;
   margin: 1.5rem auto 0;
-  line-height: 1.75;
-  color: var(--bw-text);
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--bw-border);
+  border-radius: 0.9rem;
+  background: var(--bw-surface);
+  color: var(--bw-muted);
+  font-size: 0.95rem;
+  line-height: 1.65;
 }
-.bw-pr-help h2 { font-size: 1.15rem; margin: 1.4rem 0 0.4rem; }
-.bw-pr-help ol { padding-left: 1.3rem; }
-.bw-pr-help li { margin: 0.25rem 0; }
+.bw-pr-help h2 { margin: 1.2rem 0 0.4rem; color: var(--bw-text); font-size: 1.05rem; }
+.bw-pr-help h2:first-child { margin-top: 0; }
+.bw-pr-help p { margin: 0; }
+.bw-pr-help ol { margin: 0; padding-left: 1.3rem; }
+.bw-pr-help li + li { margin-top: 0.3rem; }
+.bw-pr-help strong { color: var(--bw-text); }
 
 /* ── 전체화면 (static/js/game-frame-fs.js). 박스만 화면 가득, 위쪽 띠에 나가기 버튼 — 게임 위에 아무것도 안 얹음.
    게임은 Scale.FIT 라 띠 아래 남은 칸에 잘림 없이 맞춰지고 남는 곳은 여백. 노치(안전 영역)도 피함 ── */
