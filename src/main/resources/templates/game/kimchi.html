@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" th:content="#{kimchi.meta.description}" content="김치 랜덤 디펜스! 랜덤 타워로 적의 침략을 막는 방어 게임. 전략적 배치와 운을 겨뤄보세요. 무료 웹게임 지금 플레이.">
+    <meta name="description" th:content="#{kimchi.meta.description}" content="김치 랜덤 디펜스! 랜덤 타워를 뽑아 몰려오는 적을 막는 타워 디펜스 게임. 타워 6등급, 15라운드 보스까지. 설치 없이 무료로 바로 플레이.">
     <meta name="keywords" th:content="#{kimchi.meta.keywords}" content="김치 랜덤 디펜스, 김치디펜스, 타워 디펜스, 랜덤 타워, 미니게임, 웹게임, Binary World">
     <meta name="robots" content="index, follow">
     <meta name="author" content="Binary World">
@@ -93,7 +93,7 @@
         <div th:replace="~{fragments/i18n :: langSwitch}"></div>
 
         <h1 class="game-title" th:text="#{kimchi.ui.title}">김치 랜덤 디펜스</h1>
-        <p class="game-desc" th:text="#{kimchi.ui.lead}">무엇이 나올지 모르는 뽑기 운으로 막아내는 랜덤 타워 디펜스.</p>
+        <p class="game-desc" th:text="#{kimchi.ui.lead}">어떤 타워가 나올지 모르는 랜덤 타워 디펜스.</p>
 
         <div class="game-bgm">
             <button id="bgmToggle" th:text="#{kimchi.ui.bgmToggle}">BGM 켜기/끄기</button>
@@ -110,10 +110,10 @@
         <div class="description">
             <h2 th:text="#{kimchi.help.title}">게임 설명</h2>
             <p>
-                <span th:text="#{kimchi.help.1}">김치 랜덤 디펜스는 다양한 등급의 타워를 랜덤으로 구매해 적을 막는 디펜스 게임입니다.</span><br>
-                <span th:text="#{kimchi.help.2}">타워는 일반부터 태초까지 총 6등급이 있으며 각기 다른 공격력과 사거리를 가집니다.</span><br>
-                <span th:text="#{kimchi.help.3}">적은 라운드마다 점점 강해지며, 마지막 보스를 처치하면 게임을 클리어합니다.</span><br>
-                <span th:text="#{kimchi.help.4}">타워를 전략적으로 설치하고 업그레이드하며 최종 라운드를 돌파해보세요!</span>
+                <span th:text="#{kimchi.help.1}">타워를 랜덤으로 뽑아 몰려오는 적을 막는 디펜스 게임입니다.</span><br>
+                <span th:text="#{kimchi.help.2}">타워는 일반부터 태초까지 6등급이고, 등급마다 공격력과 사거리가 다릅니다.</span><br>
+                <span th:text="#{kimchi.help.3}">적은 라운드마다 강해집니다. 15라운드의 마지막 보스를 잡으면 클리어입니다.</span><br>
+                <span th:text="#{kimchi.help.4}">놓은 타워를 누르면 업그레이드하거나 옮기거나 팔 수 있습니다.</span>
             </p>
             <h3 th:text="#{kimchi.help.gradesTitle}">타워 등급 및 출현 확률</h3>
             <ul>

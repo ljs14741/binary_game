@@ -93,7 +93,7 @@
         <div th:replace="~{fragments/i18n :: langSwitch}"></div>
 
         <h1 class="game-title" th:text="#{pinball.ui.title}">핀볼룰렛 랜덤공뽑기</h1>
-        <p class="game-desc" th:text="#{pinball.ui.lead}">공 하나가 끝까지 어디로 떨어질지 모릅니다. 커피내기·점심내기·벌칙뽑기에 딱!</p>
+        <p class="game-desc" th:text="#{pinball.ui.lead}">공이 어디로 떨어질지 끝까지 모릅니다. 커피내기·점심내기·벌칙뽑기에 딱!</p>
 
         <div class="game-bgm">
             <button id="bgmToggle" type="button" aria-pressed="true" th:text="#{pinball.ui.bgmOn}">🔊 BGM 켜짐</button>
@@ -152,25 +152,21 @@
         <div class="description">
             <h2 th:text="#{pinball.help.title}">게임 방법</h2>
             <ol>
-                <li th:utext="#{pinball.help.step1}">참가자 이름을 한 줄에 한 명씩(또는 쉼표로 구분해) 입력합니다. (2~30명)</li>
-                <li th:utext="#{pinball.help.step2}"><strong>게임 시작</strong>을 누르면 경주가 시작됩니다.</li>
-                <li th:utext="#{pinball.help.step3}">가장 먼저 도착한 사람이 1등으로 자동 기록되고, 순위판에 표시됩니다.</li>
-                <li th:utext="#{pinball.help.step4}"><strong>다시하기</strong>로 재경기, <strong>공유</strong> 버튼으로 링크를 친구들과 나눠보세요.</li>
+                <li th:utext="#{pinball.help.step1}">참가자 이름을 한 줄에 한 명씩 적습니다. 쉼표로 나눠도 됩니다. (2~30명)</li>
+                <li th:utext="#{pinball.help.step2}"><strong>게임 시작</strong>을 누르면 이름이 적힌 공이 떨어집니다.</li>
+                <li th:utext="#{pinball.help.step3}">가장 먼저 도착한 공이 1등입니다. 순위는 순위판에 나옵니다.</li>
+                <li th:utext="#{pinball.help.step4}"><strong>다시하기</strong>로 한 판 더 하고, <strong>공유</strong>로 친구에게 링크를 보내세요.</li>
             </ol>
 
-            <h2 th:text="#{pinball.help.featTitle}">핵심 특징</h2>
+            <h2 th:text="#{pinball.help.featTitle}">특징</h2>
             <ul>
-                <li th:utext="#{pinball.help.feat1}"><strong>랜덤공뽑기·핀볼뽑기·랜덤볼뽑기</strong> — 공이 떨어지는 핀볼룰렛으로 공정 추첨</li>
-                <li th:utext="#{pinball.help.feat2}"><strong>커피내기·점심내기·벌칙뽑기·당번뽑기</strong>에 딱 — 사다리타기·룰렛 대신</li>
-                <li th:utext="#{pinball.help.feat3}">한 번에 결과 확인, <strong>재경기</strong>로 빠르게 여러 판 진행</li>
-                <li th:utext="#{pinball.help.feat4}">모바일·PC 모두 부드럽게 동작, BGM·전체화면·볼륨 조절 지원</li>
+                <li th:utext="#{pinball.help.feat1}"><strong>랜덤공뽑기·핀볼뽑기·랜덤볼뽑기</strong>에 쓰는 핀볼룰렛입니다.</li>
+                <li th:utext="#{pinball.help.feat2}"><strong>커피내기·점심내기·벌칙뽑기·당번뽑기</strong>에 사다리타기나 룰렛 대신 써보세요.</li>
+                <li th:utext="#{pinball.help.feat3}">최대 30명이 한 번에 하고, 결과가 바로 나옵니다.</li>
+                <li th:utext="#{pinball.help.feat4}">폰과 PC에서 모두 되고, 전체화면과 소리 크기를 조절할 수 있습니다.</li>
             </ul>
             <h2 th:text="#{pinball.help.noteTitle}">안내</h2>
-            <p th:utext="#{pinball.help.note}">
-                매번 실행할 때마다 결과가 달라질 수 있어요. 특정 사람이 유리해지지 않도록 기본 동작을 설계했습니다.
-                <br>또한 <strong>3초 동안 공이 움직이지 않으면</strong> 맵 <strong>최상단에서 자동으로 다시 시작</strong>해요.
-                화면 밖으로 벗어나도 자동 복귀합니다. 소리를 켜고 즐기면 더 몰입감 있어요!
-            </p>
+            <p th:utext="#{pinball.help.note}">공이 <strong>3초 동안 움직이지 않으면</strong> 맨 위에서 다시 떨어집니다. 화면 밖으로 나간 공도 자동으로 돌아옵니다.</p>
         </div>
     </div>
 

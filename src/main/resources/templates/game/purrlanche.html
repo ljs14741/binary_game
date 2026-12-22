@@ -69,7 +69,7 @@
     </div>
     <div th:replace="~{fragments/i18n :: langSwitch}"></div>
     <h1 class="game-title" th:text="#{purrlanche.ui.title}">냥사태</h1>
-    <p class="game-desc" th:utext="#{purrlanche.ui.lead}">레벨업마다 무기 카드를 골라 보스방까지 달리세요.</p>
+    <p class="game-desc" th:utext="#{purrlanche.ui.lead}">고양이 영웅으로 몬스터를 뚫고 <strong>제한 시간 안에 보스방까지</strong> 달리세요. 5스테이지와 엔딩까지 전부 무료입니다.</p>
 
     <!--/* 게임 박스. 폰은 세로(9:16, 게임 720x1280), PC 는 가로(16:9, 1600x900) — 게임이 iframe 비율을 보고 배치를 고름. 광고는 이 박스 밖에만 */-->
     <div class="bw-pr-stage" id="pr-stage">
@@ -90,17 +90,17 @@
 
     <!--/* 검색엔진이 읽을 본문 (게임 안 글자는 못 읽음) */-->
     <section class="bw-pr-help">
-        <h2 th:text="#{purrlanche.help.title}">냥사태는 어떤 게임인가요</h2>
-        <p th:text="#{purrlanche.help.intro}">고양이 영웅이 잿빛에 물든 길을 달려 보스방까지 갑니다.</p>
+        <h2 th:text="#{purrlanche.help.title}">게임 소개</h2>
+        <p th:text="#{purrlanche.help.intro}">냥사태는 몰려오는 몬스터를 뚫고 보스방까지 달려가 보스를 잡는 액션 게임입니다. 고양이로 시작하고, 스테이지에 숨은 동상을 찾으면 새 영웅이 열립니다.</p>
         <h2 th:text="#{purrlanche.help.howTitle}">하는 법</h2>
         <ol>
-            <li th:utext="#{purrlanche.help.h1}">방향키·WASD 또는 화면을 끌어서 이동.</li>
-            <li th:utext="#{purrlanche.help.h2}">레벨업마다 무기 카드 하나 고르기.</li>
-            <li th:utext="#{purrlanche.help.h3}">합체·진화.</li>
-            <li th:utext="#{purrlanche.help.h4}">제한 시간 안에 보스방까지.</li>
+            <li th:utext="#{purrlanche.help.h1}">PC는 <strong>방향키·WASD</strong>, 폰은 화면을 <strong>끌어서</strong> 움직입니다. 공격은 자동입니다. PC에서 안 움직이면 게임 화면을 한 번 누르세요.</li>
+            <li th:utext="#{purrlanche.help.h2}">레벨이 오르면 카드 3장 중 하나를 고릅니다. PC는 <strong>1·2·3 키</strong>로도 고를 수 있어요.</li>
+            <li th:utext="#{purrlanche.help.h3}">무기는 9종입니다. 짝이 되는 두 무기를 키우면 <strong>합체</strong>하고, 무기를 Lv5까지 키우고 짝 패시브를 얻으면 <strong>진화</strong>합니다.</li>
+            <li th:utext="#{purrlanche.help.h4}">보스방은 <strong>미니 지도</strong>에 해골로 표시됩니다. 길에서 상인을 만나면 동전으로 물건을 살 수 있어요.</li>
         </ol>
         <h2 th:text="#{purrlanche.help.metaTitle}">판이 끝나면</h2>
-        <p th:text="#{purrlanche.help.meta}">동전으로 모닥불 강화.</p>
+        <p th:text="#{purrlanche.help.meta}">남은 동전으로 모닥불에서 다음 판을 위한 강화를 삽니다. 진행은 이 브라우저에 자동 저장됩니다.</p>
     </section>
 </div>
 <div th:replace="~{fragments/other-games :: otherGames}"></div>

@@ -119,7 +119,7 @@
 
     <!--/* h1 에 "원판돌리기" 가 통째로 들어가야 한다. 검색은 여기를 제일 세게 본다. */-->
     <h1 class="game-title" th:text="#{wheel.ui.title}">해머 원판돌리기</h1>
-    <p class="game-desc" th:utext="#{wheel.ui.lead}">이름을 직접 넣어 만드는 <strong>온라인 돌림판</strong>입니다. 해머로 쳐서 돌리고, 세게 칠수록 오래 돌아요. 점심 메뉴 정하기·커피내기·벌칙뽑기·랜덤 뽑기에 딱!</p>
+    <p class="game-desc" th:utext="#{wheel.ui.lead}">이름을 넣어 만드는 <strong>온라인 돌림판</strong>입니다. 해머로 세게 칠수록 오래 돌아요. 점심 메뉴 정하기·커피내기·벌칙뽑기·랜덤 뽑기에 딱!</p>
 
     <div class="bw-wheel-setup" id="wheel-setup">
         <div class="bw-wheel-count">
@@ -183,10 +183,10 @@
     <section class="bw-wheel-help">
         <h2 th:text="#{wheel.help.title}">게임 방법</h2>
         <ol>
-            <li th:utext="#{wheel.help.1}"><strong>돌림판에 넣을 것을 적습니다.</strong> 사람 이름이든 점심 메뉴든 상관없습니다. 비워두면 1번·2번으로 들어갑니다.</li>
-            <li th:utext="#{wheel.help.2}">게이지가 0에서 100 사이를 왕복합니다. <strong>내려찍기</strong>를 누르면 그 세기로 해머가 원판을 칩니다.</li>
-            <li th:utext="#{wheel.help.3}"><strong>세게 칠수록 원판이 오래 돕니다.</strong> 하지만 어디에 멈출지는 정할 수 없고, 모든 칸의 확률은 똑같습니다.</li>
-            <li th:utext="#{wheel.help.4}">바늘이 가리킨 하나가 <strong>당첨</strong>입니다. 한 번 돌리면 끝입니다.</li>
+            <li th:utext="#{wheel.help.1}">칸마다 <strong>이름이나 메뉴</strong>를 적습니다. 비워 두면 번호가 들어갑니다.</li>
+            <li th:utext="#{wheel.help.2}">게이지가 0과 100 사이를 오갑니다. <strong>내려찍기</strong>를 누르면 그때 세기로 해머가 원판을 칩니다.</li>
+            <li th:utext="#{wheel.help.3}"><strong>세게 칠수록 오래 돕니다.</strong> 어느 칸에 멈출지는 운이고, 모든 칸의 확률은 같습니다.</li>
+            <li th:utext="#{wheel.help.4}">바늘이 가리킨 칸이 <strong>당첨</strong>입니다.</li>
         </ol>
     </section>
 </div>

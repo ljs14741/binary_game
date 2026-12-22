@@ -69,7 +69,7 @@
     </div>
     <div th:replace="~{fragments/i18n :: langSwitch}"></div>
     <h1 class="game-title" th:text="#{forgewall.ui.title}">모루디펜스</h1>
-    <p class="game-desc" th:utext="#{forgewall.ui.lead}">무기를 성벽에 놓고 망치로 강화하세요.</p>
+    <p class="game-desc" th:utext="#{forgewall.ui.lead}">무기를 성벽에 놓고 <strong>망치로 강화</strong>하세요. +10부터는 실패하면 0강으로 돌아갑니다.</p>
 
     <!--/* 게임 박스. 폰은 세로(9:16), PC 는 가로(16:9) — 게임이 iframe 비율을 보고 배치를 고름. 광고는 이 박스 밖에만 */-->
     <div class="bw-fw-stage" id="fw-stage">
@@ -90,17 +90,17 @@
 
     <!--/* 검색엔진이 읽을 본문 (게임 안 글자는 못 읽음) */-->
     <section class="bw-fw-help">
-        <h2 th:text="#{forgewall.help.title}">모루디펜스는 어떤 게임인가요</h2>
-        <p th:text="#{forgewall.help.intro}">몬스터가 길을 따라 성문으로 몰려옵니다.</p>
+        <h2 th:text="#{forgewall.help.title}">게임 소개</h2>
+        <p th:text="#{forgewall.help.intro}">모루디펜스는 성문으로 몰려오는 몬스터를 막는 강화 디펜스 게임입니다. 활·대포·발리스타·화염·번개·얼음 무기를 성벽에 놓고 망치로 강화해 20웨이브를 버티세요.</p>
         <h2 th:text="#{forgewall.help.howTitle}">하는 법</h2>
         <ol>
-            <li th:utext="#{forgewall.help.h1}">카드를 눌러 무기를 받고 성벽 칸으로 끌어 놓으세요.</li>
-            <li th:utext="#{forgewall.help.h2}">무기를 누르고 강화.</li>
-            <li th:utext="#{forgewall.help.h3}">같은 무기 3개는 합체.</li>
-            <li th:utext="#{forgewall.help.h4}">웨이브 5·10·15 에 모루.</li>
+            <li th:utext="#{forgewall.help.h1}"><strong>카드</strong>를 눌러 무기를 받고, 성벽 칸으로 <strong>끌어다 놓으세요</strong>.</li>
+            <li th:utext="#{forgewall.help.h2}">무기를 누르고 <strong>[강화]</strong>를 누릅니다. +6부터 실패하면 한 단계 내려가고, <strong>+10부터 실패하면 0강</strong>이 됩니다. 0강이 되는 건 보호 주문서로 막을 수 있어요.</li>
+            <li th:utext="#{forgewall.help.h3}">같은 무기·같은 별 3개를 모으면 자동으로 <strong>합체</strong>합니다.</li>
+            <li th:utext="#{forgewall.help.h4}">웨이브 5·10·15를 막으면 <strong>모루</strong>가 열립니다. 효과를 하나 골라 무기에 붙이세요.</li>
         </ol>
         <h2 th:text="#{forgewall.help.metaTitle}">판이 끝나면</h2>
-        <p th:text="#{forgewall.help.meta}">광석으로 영구 강화.</p>
+        <p th:text="#{forgewall.help.meta}">모은 광석으로 대장간에서 영구 강화와 망치를 열 수 있습니다. 맵은 4개이고, 깬 맵은 더 어렵게 다시 도전할 수 있어요. 진행은 이 브라우저에 자동 저장됩니다.</p>
     </section>
 </div>
 <div th:replace="~{fragments/other-games :: otherGames}"></div>
