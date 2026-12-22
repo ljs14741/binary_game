@@ -34,7 +34,7 @@
         safeSub: '휴— 다음 사람에게 넘어갑니다',
         burstTitle: '{0}번 물벼락!',
         burstSub: '응 너야~ ㅋㅋ 벌칙 확정',
-        go: '{0}번 — 펌프질',
+        go: '{0}번, 펌프질!',
         soundOn: '소리 켜짐',
         soundOff: '소리 꺼짐'
     }, (typeof window !== 'undefined' && window.ROULETTE_I18N) || {});

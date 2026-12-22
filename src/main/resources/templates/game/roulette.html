@@ -66,7 +66,7 @@
     <div th:replace="~{fragments/i18n :: langSwitch}"></div>
 
     <h1 class="game-title" th:text="#{roulette.ui.title}">물풍선 룰렛</h1>
-    <p class="game-desc" th:utext="#{roulette.ui.lead}">물풍선 하나에 <strong>돌아가며 펌프질</strong>을 합니다. 커질수록 위험해지고, 터뜨린 사람이 물벼락. 커피내기·점심내기에 딱!</p>
+    <p class="game-desc" th:utext="#{roulette.ui.lead}">물풍선 하나에 <strong>돌아가며 펌프질</strong>을 하고, 터뜨린 사람이 물벼락을 맞습니다. 커피내기·점심내기에 쓰세요.</p>
 
     <!--/* 총 펌프질 = 인원 × 2차례 × 3번. 자리마다 정확히 6번씩 맡아야 순번 유불리가 0 이 된다 */-->
     <div class="bw-roul-setup" id="roulette-setup">
@@ -82,7 +82,7 @@
                 <button type="button" data-players="8">8</button>
             </div>
         </div>
-        <p class="bw-roul-note" th:utext="#{roulette.ui.note}">순서에 <strong>유불리는 없습니다.</strong> 몇 번째로 잡든 걸릴 확률은 똑같습니다.</p>
+        <p class="bw-roul-note" th:utext="#{roulette.ui.note}"><strong>몇 번째로 하든</strong> 걸릴 확률은 같습니다.</p>
     </div>
 
     <button type="button" class="bw-roul-btn" id="roulette-start" style="width:100%" th:text="#{roulette.ui.start}">풍선 건네받기</button>
@@ -128,7 +128,6 @@
             <li th:utext="#{roulette.help.5}">안 터지면 <strong>다음 사람</strong> 차례입니다.</li>
             <li th:utext="#{roulette.help.6}">터뜨린 사람이 <strong>물벼락</strong>을 맞고 벌칙을 받습니다.</li>
         </ol>
-        <p th:utext="#{roulette.help.note}">먼저 하든 나중에 하든 걸릴 확률은 같습니다.</p>
     </section>
 </div>
 

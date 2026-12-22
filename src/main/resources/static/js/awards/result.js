@@ -109,7 +109,7 @@ export class Result {
         const title = this.plan.mode === 'prize'
             ? `🎁 송년회 경품 추첨 1등은 ${top.name}!`
             : `🏆 ${top.label}${topic(top.label)} ${top.name}!`;
-        const desc = '너희 팀 송년회도 이걸로 해 봐 — 이름만 넣으면 두근두근 시상식';
+        const desc = '너희 팀 송년회도 이걸로 해 봐. 이름만 넣으면 두근두근 시상식';
         const url = `${PAGE_URL}?utm_source=kakao&utm_medium=share&utm_campaign=awards`;
         const og = document.querySelector('meta[property="og:image"]');
         loadKakao().then(() => {

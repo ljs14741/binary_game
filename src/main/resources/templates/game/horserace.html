@@ -90,7 +90,7 @@
         <div th:replace="~{fragments/i18n :: langSwitch}"></div>
 
         <h1 class="game-title" th:text="#{horserace.ui.title}">말달리자 경마내기게임</h1>
-        <p class="game-desc" th:text="#{horserace.ui.lead}">말 하나 골라놓고 결승선까지 조마조마. 커피내기·점심내기·벌칙뽑기에 딱!</p>
+        <p class="game-desc" th:text="#{horserace.ui.lead}">이름을 적으면 말들이 대신 달립니다. 1등이나 꼴찌를 뽑는 커피내기·점심내기·벌칙뽑기 게임입니다.</p>
 
         <div class="game-bgm hr-bar">
             <button id="bgmToggle" type="button" aria-pressed="true" th:text="#{horserace.ui.bgmOn}">🔊 소리 켜짐</button>
@@ -106,7 +106,7 @@
             <div id="hr-setup" class="hr-panel">
                 <div class="hr-card hr-setup-card">
                     <h2 class="hr-setup-title" th:text="#{horserace.js.title}">🏇 말달리자</h2>
-                    <label class="hr-setup-sub" for="hrNamesInput" th:text="#{horserace.js.subtitle}">이름을 한 줄에 한 명씩 입력하세요 (엔터로 줄바꿈, 쉼표로 구분해도 돼요)</label>
+                    <label class="hr-setup-sub" for="hrNamesInput" th:text="#{horserace.js.subtitle}">한 줄에 한 명씩 적으세요. 쉼표로 나눠도 돼요</label>
                     <textarea id="hrNamesInput" rows="5"
                         placeholder="엔터로 한 명씩:&#10;홍길동&#10;김철수&#10;이영희&#10;쉼표도 OK: 홍길동, 김철수, 이영희" th:placeholder="#{horserace.js.placeholder}"
                         autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></textarea>
@@ -130,8 +130,8 @@
                     <div class="hr-rank-title" th:text="#{horserace.js.finalRank}">🏁 최종 순위</div>
                     <ol class="hr-rank-list"></ol>
                     <div class="hr-result-actions">
-                        <button type="button" data-act="restart" th:text="#{horserace.js.btnRestart}">🔄 같은 참가자로 재시작</button>
-                        <button type="button" data-act="setup" class="sub" th:text="#{horserace.js.btnNewSetup}">✏️ 새로 설정</button>
+                        <button type="button" data-act="restart" th:text="#{horserace.js.btnRestart}">🔄 같은 참가자로 다시하기</button>
+                        <button type="button" data-act="setup" class="sub" th:text="#{horserace.js.btnNewSetup}">✏️ 새로 입력</button>
                     </div>
                     <div th:replace="~{fragments/result-next :: resultNext('#hr-result [data-act=restart]', '.hr-result-kicker, .hr-result-name')}"></div>
                 </div>
@@ -147,7 +147,7 @@
                 <li th:utext="#{horserace.help.step1}">참가자 이름을 <strong>쉼표나 줄바꿈</strong>으로 나눠 적습니다. (2~30명)</li>
                 <li th:utext="#{horserace.help.step2}"><strong>꼴찌 벌칙 뽑기</strong>는 마지막에 들어온 말, <strong>1등 우승 뽑기</strong>는 가장 먼저 들어온 말이 당첨입니다. 하나를 고르고 <strong>경주 시작!</strong>을 누르세요.</li>
                 <li th:utext="#{horserace.help.step3}">말 등급은 시작할 때 랜덤으로 정해집니다. 🏇 일반 94%, 🦄 레어 5%(속도 +10%, 부스터 확률 1.5배), 🐉 에픽 1%(속도 +20%)</li>
-                <li th:utext="#{horserace.help.step4}">🥕 당근을 먹으면 잠시 <strong>2배로 빨라집니다</strong>. 1등은 못 먹어요. 돌멩이에 걸리면 <strong>뒤로 밀리고</strong>, 💧 웅덩이를 밟으면 <strong>잠시 느려집니다</strong>.</li>
+                <li th:utext="#{horserace.help.step4}">🥕 당근을 먹으면 잠시 <strong>2배로 빨라집니다</strong>. 1등은 못 먹습니다. 돌멩이에 걸리면 <strong>뒤로 밀리고</strong>, 💧 웅덩이를 밟으면 <strong>잠시 느려집니다</strong>.</li>
             </ol>
 
             <h2 th:text="#{horserace.help.title2}">특징</h2>

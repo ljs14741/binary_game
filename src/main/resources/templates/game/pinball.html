@@ -93,7 +93,7 @@
         <div th:replace="~{fragments/i18n :: langSwitch}"></div>
 
         <h1 class="game-title" th:text="#{pinball.ui.title}">핀볼룰렛 랜덤공뽑기</h1>
-        <p class="game-desc" th:text="#{pinball.ui.lead}">공이 어디로 떨어질지 끝까지 모릅니다. 커피내기·점심내기·벌칙뽑기에 딱!</p>
+        <p class="game-desc" th:text="#{pinball.ui.lead}">이름이 적힌 공을 떨어뜨려 1등이나 꼴찌를 뽑습니다. 커피내기·점심내기·벌칙뽑기에 쓰세요.</p>
 
         <div class="game-bgm">
             <button id="bgmToggle" type="button" aria-pressed="true" th:text="#{pinball.ui.bgmOn}">🔊 BGM 켜짐</button>
@@ -109,7 +109,7 @@
             <div id="pb-setup" class="pb-panel">
                 <div class="pb-card pb-setup-card">
                     <h2 class="pb-setup-title" th:text="#{pinball.js.setupTitle}">🎱 참가자 입력</h2>
-                    <label class="pb-setup-sub" for="pbNamesInput" th:text="#{pinball.js.subtitle}">이름을 한 줄에 한 명씩 입력하세요 (엔터로 줄바꿈, 쉼표로 구분해도 돼요)</label>
+                    <label class="pb-setup-sub" for="pbNamesInput" th:text="#{pinball.js.subtitle}">한 줄에 한 명씩 적으세요. 쉼표로 나눠도 돼요</label>
                     <textarea id="pbNamesInput" rows="5"
                         placeholder="엔터로 한 명씩:&#10;홍길동&#10;김철수&#10;이영희&#10;쉼표도 OK: 홍길동, 김철수, 이영희" th:placeholder="#{pinball.js.placeholder}"
                         autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></textarea>
@@ -154,7 +154,7 @@
             <ol>
                 <li th:utext="#{pinball.help.step1}">참가자 이름을 한 줄에 한 명씩 적습니다. 쉼표로 나눠도 됩니다. (2~30명)</li>
                 <li th:utext="#{pinball.help.step2}"><strong>게임 시작</strong>을 누르면 이름이 적힌 공이 떨어집니다.</li>
-                <li th:utext="#{pinball.help.step3}">가장 먼저 도착한 공이 1등입니다. 순위는 순위판에 나옵니다.</li>
+                <li th:utext="#{pinball.help.step3}"><strong>1등 우승 뽑기</strong>는 가장 먼저 도착한 공, <strong>꼴찌 벌칙 뽑기</strong>는 마지막까지 남은 공이 당첨입니다.</li>
                 <li th:utext="#{pinball.help.step4}"><strong>다시하기</strong>로 한 판 더 하고, <strong>공유</strong>로 친구에게 링크를 보내세요.</li>
             </ol>
 
