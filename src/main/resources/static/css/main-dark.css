@@ -333,6 +333,8 @@ body,
 }
 /* 제목 아래 한 줄 설명. 게임 페이지 구조를 통일하면서 추가했다. */
 .game-desc {
+  word-break: keep-all; /* "점심내/기" 처럼 단어 가운데서 줄이 바뀌지 않게 함 */
+  text-wrap: pretty;
   margin: 0 0 1.25rem;
   color: var(--bw-muted);
   font-size: 0.92rem;
