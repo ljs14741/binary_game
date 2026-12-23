@@ -13,11 +13,13 @@
   배치 원칙 (2026-12-13 사장 확정): 다시하기가 제일 크고 맨 위, 이 묶음은 그 아래 작게. 팝업·자동 이동 없음
   보내기: 한국어 페이지는 카카오톡 공유(공유 조각과 같은 키·SDK), 안 되면 결과 문구+링크 복사. 다른 언어는 기기 공유 → 복사
   다음 게임: GameCatalog.NEXT_AFTER_RESULT 게임별 고정 짝 (GameCatalogAdvice 가 resultNext·resultNextUrl 로 넣어 줌)
+  음식추천 링크: 내기 뒤 밥 먹으러 가는 사람을 food 로 보냄. 한국어 화면에만 있고, 추천 줄 A/B 와 상관없이 모두에게 보임
   GA 이벤트 (2주 뒤 재시작 비율이 떨어지면 추천 줄 빼는 판정용, EXPERIMENTS 참고)
     result_view    결과 카드가 화면에 뜰 때마다 1번 {game}
     result_restart 같은 참가자로 다시 클릭 {game}
     result_send    결과 보내기 클릭 {game, method: kakao·share·copy}
     result_rec_click 추천 게임 클릭 {game, to}
+    result_food_click 음식추천 클릭 {game}
     모든 이벤트에 rec: on·off (추천 줄 A/B, 브라우저마다 반반 고정 localStorage bw_rec_ab). GA 에서 보려면 맞춤 측정기준 rec·method·to 등록 필요
 */-->
 <div class="bw-result-next" th:fragment="resultNext(restartSel, textSel)"
@@ -60,9 +62,11 @@
             transform: translateY(1px);
         }
 
-        .bw-result-next .bw-rn-rec {
-            display: inline-block;
-            margin-top: 10px;
+        .bw-result-next .bw-rn-rec,
+        .bw-result-next .bw-rn-food {
+            display: block;
+            width: fit-content;
+            margin: 10px auto 0;
             color: inherit;
             font-size: 0.8rem;
             font-weight: 600;
@@ -75,7 +79,8 @@
             display: none;
         }
 
-        .bw-result-next .bw-rn-rec b {
+        .bw-result-next .bw-rn-rec b,
+        .bw-result-next .bw-rn-food b {
             font-weight: 800;
         }
 
@@ -96,6 +101,7 @@
     <a th:if="${resultNext != null}" class="bw-rn-rec" th:href="${resultNextUrl}" th:attr="data-to=${resultNext.path.substring(1)}"
        href="/pinball" data-to="pinball"><span th:text="#{common.result.rec}">이것도 해볼래?</span>
         <b th:text="#{${'common.result.name.' + resultNext.path.substring(1)}}">핀볼룰렛</b> →</a>
+    <a th:if="${lang == 'ko'}" class="bw-rn-food" href="https://food.binaryworld.kr/">밥 메뉴도 못 정했으면 <b>오늘 뭐 먹지</b></a>
     <script th:inline="javascript">
     (function () {
         var root = document.currentScript.closest('.bw-result-next');
@@ -234,6 +240,8 @@
         });
 
         if (recEl) recEl.addEventListener('click', function () { track('result_rec_click', { game: game, to: recEl.getAttribute('data-to') }); });
+        var foodEl = root.querySelector('.bw-rn-food');
+        if (foodEl) foodEl.addEventListener('click', function () { track('result_food_click', { game: game }); });
     })();
     </script>
 </div>
